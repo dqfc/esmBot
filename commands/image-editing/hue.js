@@ -3,7 +3,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class HueCommand extends MediaCommand {
   paramsFunc() {
-    const shift = this.getOptionInteger("shift", true) ?? Number.parseInt(this.args[0]);
+    const shift = this.getOptionInteger("shift") ?? Number.parseInt(this.args[0]);
     return {
       color: "hueshift",
       shift: Math.max(-180, Math.min(shift, 180)),

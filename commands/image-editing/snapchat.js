@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class SnapchatCommand extends MediaCommand {
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     const position = this.getOptionNumber("position");
     return {
       caption: this.clean(newArgs),

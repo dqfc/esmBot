@@ -4,38 +4,20 @@ import Command from "#cmd-classes/command.js";
 class TagsOwnerCommand extends Command {
   async run() {
     if (!this.database) return this.getString("noDatabase");
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
-    const tagName = this.args[0] ?? this.getOptionString("name");
+    if (!this.server) return this.getString("guildOnly");
+    const tagName = this.getOptionString("name") ?? this.args[0];
     if (!tagName) return this.getString("commands.responses.tags.ownerName");
-    const getResult = await this.database.getTag(this.guild.id, tagName);
+    const getResult = await this.database.getTag(this.server.id, tagName);
     if (!getResult) return this.getString("commands.responses.tags.invalid");
-    const user = this.client.users.get(getResult.author);
+    const user = this.client.cache.users.get(getResult.author);
     this.success = true;
-    if (!user) {
-      try {
-        const restUser = await this.client.rest.users.get(getResult.author);
-        return this.getString("commands.responses.tags.ownedBy", {
-          params: {
-            user: restUser.username,
-            id: getResult.author,
-          },
-        });
-      } catch {
-        return this.getString("commands.responses.tags.ownedById", {
-          params: {
-            id: getResult.author,
-          },
-        });
-      }
-    } else {
-      return this.getString("commands.responses.tags.ownedBy", {
-        params: {
-          user: user?.username,
-          id: getResult.author,
-        },
-      });
-    }
+    if (!user) return this.getString("commands.responses.tags.ownedById", { params: { id: getResult.author } });
+    return this.getString("commands.responses.tags.ownedBy", {
+      params: {
+        user: user.displayName,
+        id: `@${user.username}`,
+      },
+    });
   }
 
   /** @type {CommandFlag[]} */
@@ -51,7 +33,6 @@ class TagsOwnerCommand extends Command {
 
   static description = "Gets the owner of a tag";
   static directAllowed = false;
-  static userAllowed = false;
   static dbRequired = true;
 }
 

@@ -4,25 +4,23 @@ import MusicCommand from "#cmd-classes/musicCommand.js";
 class MusicSeekCommand extends MusicCommand {
   async run() {
     this.success = false;
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.member?.voiceState) return this.getString("sound.noVoiceState");
-    if (!this.guild.voiceStates.get(this.client.user.id)?.channelID) return this.getString("sound.notInVoice");
-    if (!this.connection) return this.getString("sound.noConnection");
-    if (this.connection.host !== this.author.id) return this.getString("commands.responses.seek.notHost");
-    const player = this.connection.player;
-    if (!player || !player.track) return this.getString("sound.notPlaying");
-    const track = await player.node.rest.decode(player.track);
-    if (!track?.info.isSeekable) return this.getString("commands.responses.seek.notSeekable");
-    const pos = this.getOptionString("position") ?? this.args[0];
+    if (!this.server) return this.getString("guildOnly");
+    if (!this.inVoice) return this.getString("sound.noVoiceState");
+    if (!this.connection) return this.getString("sound.notInVoice");
+    if (!this.isHost) return this.getString("commands.responses.seek.notHost");
+    const track = this.queue[0];
+    if (!track || !this.connection.player.playing) return this.getString("sound.notPlaying");
+    if (track.live || !track.length) return this.getString("commands.responses.seek.notSeekable");
+    const pos = this.getOptionString("position", true) ?? "";
     let seconds;
-    if (typeof pos === "string" && pos.includes(":")) {
+    if (pos.includes(":")) {
       seconds = +pos.split(":").reduce((acc, time) => (60 * Number(acc) + +Number(time)).toString());
     } else {
       seconds = Number.parseFloat(pos);
     }
-    if (Number.isNaN(seconds) || seconds * 1000 > track.info.length || seconds * 1000 < 0)
+    if (Number.isNaN(seconds) || seconds * 1000 > track.length || seconds * 1000 < 0)
       return this.getString("commands.responses.seek.invalidPosition");
-    player.seekTo(seconds * 1000);
+    this.connection.player.seek(seconds * 1000);
     this.success = true;
     return `🔊 ${this.getString("commands.responses.seek.seeked", { params: { seconds: seconds.toString() } })}`;
   }

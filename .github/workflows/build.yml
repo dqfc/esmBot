@@ -48,6 +48,9 @@ jobs:
       - name: Type-check commands
         if: matrix.platform.key == 'linux-amd64'
         run: pnpm run build:ts:commands
+      - name: Test
+        if: matrix.platform.key == 'linux-amd64'
+        run: pnpm test
       - name: Upload natives
         uses: actions/upload-artifact@v7
         with:

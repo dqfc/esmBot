@@ -9,21 +9,16 @@
             "avatar": "Gibt den Avatar eines Users",
             "banner": "Gibt den Banner eines Users",
             "broadcast": "Schickt eine nachricht bis the befehl nochmal ausgeführt wird oder der bot neugestartet wird",
-            "command": "Aktiviert/Deaktiviert einen klassischen befehl auf einem server (benutz settings für slash commands)",
             "count": "Zeigt wie oft ein befehl verwendet wurde",
             "eval": "Führt JavaScript code aus",
             "exec": "Führt einen shell command aus",
             "image": "Sucht nach bilder im Netz",
             "info": "Zeigt ein paar infos und credits von mir",
             "lengthen": "Expandiert eine short URL",
-            "ping": "Pingt Discords server",
             "prefix": "Checkt/verändert den server prefix",
             "reload": "Lädt einen Befehl neu",
             "restart": "Restartet mich",
-            "snowflake": "Konvertiert eine Discord snowflake id zu einen timestamp",
-            "soundreload": "Versucht sich zu allen verfügbaren Lavalink nodes neu zu verbinden",
             "stats": "Zeigt ein paar Statistiken über mich",
-            "sticker": "Gibt die Bild Datei eines Stickers",
             "youtube": "Sucht eingabe in YouTube",
             "bounce": "Lässt ein Bild auf und ab bouncen",
             "caption": "Fügt oben eine caption in einem Bild ein",
@@ -54,7 +49,6 @@
             "hooh": "Spiegelt die untere Seite eines Bilds auf die obere",
             "crop": "Schneidet in Bild zu einem 1:1 Verhältnis",
             "8ball": "Fragt den magischen 8-ball eine Frage",
-            "channel": "Aktiviert/Deaktiviert klassische commands in channels (benutze settings für slash commands)",
             "explode": "Explodiert ein Bild",
             "donate": "Lerne mehr darüber wie du die Entwicklung von esmBot unterstützen kannst",
             "flop": "Spiegelt ein Bild",
@@ -79,7 +73,6 @@
             "wall": "Erstellt eine Wand aus einem Bild",
             "wide": "Streckt ein Bild auf 19x seine Breite",
             "woow": "Spiegelt die obere Bildhälfte nach unten",
-            "Select Image": "Keine Beschreibung gefunden",
             "music": "Handhabt die Musikwiedergabe",
             "uncanny": "Macht ein Bild mit „Mr. Incredible Becomes Uncanny“ (links/rechts mit Komma trennen)",
             "spotify": "Für einen Spotify-„Das-ist“-Header zu einem Bild hinzu",
@@ -144,8 +137,7 @@
                 "emoji": "emoji"
             },
             "eval": {
-                "code": "code",
-                "broadcast": "übertragen"
+                "code": "code"
             },
             "exec": {
                 "cmd": "cmd"

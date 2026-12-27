@@ -2,26 +2,26 @@ import { Buffer } from "node:buffer";
 import { exec as baseExec } from "node:child_process";
 import { promisify } from "node:util";
 import Command from "#cmd-classes/command.js";
-import { getEnv } from "#utils/runtime.js";
 import { clean } from "#utils/sanitize.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 const exec = promisify(baseExec);
 
+const MAX_CONTENT = 4000;
+
 class ExecCommand extends Command {
   async run() {
-    const owners = getEnv("OWNER")?.split(",") ?? [];
-    if (!owners.includes(this.author.id)) {
+    if (!this.isOwner) {
       this.success = false;
       return this.getString("commands.responses.exec.botOwnerOnly");
     }
     await this.acknowledge();
-    const code = this.getOptionString("cmd") ?? this.args.join(" ");
+    const code = this.text;
     try {
       const execed = await exec(code);
       if (execed.stderr) return `\`${this.getString("errorCaps")}\` \`\`\`xl\n${clean(execed.stderr)}\n\`\`\``;
       const cleaned = clean(execed.stdout);
       const sendString = `\`\`\`bash\n${cleaned}\n\`\`\``;
-      if (sendString.length >= 2000) {
+      if (sendString.length > MAX_CONTENT) {
         return {
           content: this.getString("tooLarge"),
           files: [
@@ -52,6 +52,7 @@ class ExecCommand extends Command {
   static description = "Executes a shell command";
   static aliases = ["runcmd"];
   static adminOnly = true;
+  static rawArgs = true;
 }
 
 export default ExecCommand;

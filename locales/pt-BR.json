@@ -10,7 +10,6 @@
             "sonic": "Cria uma imagem de balão de fala do Sonic",
             "banner": "Mostra o banner de um usuário",
             "base64": "Codifica/Decodifica uma chave de Base64",
-            "command": "Liga/desliga um comando clássico para um servidor (use as config. do serv. para comandos de barra)",
             "count": "Mostra quantas vezes cada comando foi usado",
             "donate": "Aprenda mais sobre como você pode ajudar no desenvolvimento do esmBot",
             "emote": "Pega a imagem original de um emoji",
@@ -20,20 +19,16 @@
             "8ball": "Faz uma pergunta para a bola 8 mágica",
             "cat": "Mostra uma imagem de gato aleatória",
             "avatar": "Mostra o avatar de um usuário",
-            "channel": "Liga/desliga comandos clássicos em um canal (use as config. do servidor para comandos de barra)",
             "image": "Pesquisar por imagens na web",
             "broadcast": "Transmite uma mensagem em reprodução até que o comando se repita ou o bot reinicie",
             "lengthen": "Alonga um URL curto",
-            "ping": "Dá um Ping nos servidores do Discord",
             "hooh": "Espelha a superfície da imagem no topo",
             "snapchat": "Adiciona uma legenda no estilo Snapchat na imagem",
             "speechbubble": "Adiciona um balão de fala na imagem",
             "stats": "Mostra algumas estatísticas sobre mim",
-            "soundreload": "Tenta reconectar à todos nodes Lavalink disponíveis",
             "prefix": "Verifica/muda o prefixo do servidor",
             "youtube": "Pesquisa no YouTube",
             "blur": "Desfoque uma imagem",
-            "snowflake": "Converte um snowflake id do Discord em uma timestamp",
             "reload": "Recarrega um command",
             "invert": "Inverte a imagem",
             "jpeg": "Adiciona uma compressão de JPEG para a imagem",
@@ -62,7 +57,6 @@
             "wall": "Cria uma parede de uma imagem",
             "mediareload": "Tenta reconectar a todos os servidores de processamento de mídia",
             "mediastats": "Obtém algumas estatísticas sobre os servidores de mídia",
-            "sticker": "Obtém a foto original de uma figurinha",
             "deepfry": "Frita uma imagem",
             "fade": "Dá um fade-in numa imagem",
             "flip": "Vira uma imagem",
@@ -83,7 +77,6 @@
             "waaw": "Espelha o lado direito de uma imagem para a esquerda",
             "whisper": "Adiciona uma legenda estilo Whisper em uma imagem",
             "woow": "Espelha o topo de uma imagem até a parte de baixo",
-            "Select Image": "Descrição não encontrada",
             "tags": "O comando de tags principal. Veja a página de ajuda para informações: https://esmbot.net/help.html"
         },
         "flagNames": {
@@ -143,7 +136,6 @@
                 "emoji": "emoji"
             },
             "eval": {
-                "broadcast": "transmissão",
                 "code": "código"
             },
             "exec": {
@@ -311,19 +303,11 @@
             "broadcast": {
                 "message": "A mensagem para transmitir"
             },
-            "channel": {
-                "enable": "Ativa comandos clássicos num canal",
-                "disable": "Desativa comandos clássicos num canal"
-            },
             "channel enable": {
                 "text": "O texto para decodificar"
             },
             "channel disable": {
                 "text": "O texto para codificar"
-            },
-            "command": {
-                "enable": "Ativa um comando clássico",
-                "disable": "Desativa um comando clássico"
             },
             "command enable": {
                 "text": "O texto para decodificar"
@@ -353,8 +337,7 @@
                 "prefix": "O prefixo de servidor que você quer usar"
             },
             "reload": {
-                "cmd": "O comando para recarregar",
-                "skipsend": "Pula o envio de novos dados de comando de aplicativo para o Discord"
+                "cmd": "O comando para recarregar"
             },
             "snowflake": {
                 "id": "Um ID snowflake"
@@ -480,7 +463,6 @@
         "names": {
             "bounce": "saltar",
             "caption": "legendar",
-            "Select Image": "Selecionar Imagem",
             "8ball": "bola8",
             "bird": "pássaro",
             "cat": "gato",
@@ -512,7 +494,6 @@
             "snowflake": "snowflake",
             "soundreload": "recarregarsom",
             "stats": "estatísticas",
-            "sticker": "adesivo",
             "youtube": "youtube",
             "blur": "desfoque",
             "caption2": "legenda2",
@@ -563,7 +544,6 @@
             "caption": "Você precisa enviar texto para colocar na legenda!"
         }
     },
-    "error": "Opa! Encontrei um erro ao executar este comando. Informe o conteúdo do arquivo anexado no link a seguir ou no servidor de suporte do esmBot:",
     "image": {
         "couldNotFind": "Não pude encontrar uma imagem nessa mensagem!",
         "empty": "O resultado estava vazio!",
@@ -574,10 +554,8 @@
             "togif": "paragif"
         },
         "flags": {
-            "ephemeral": "Tenta enviar o resultado como uma resposta efêmera/temporária",
             "image": "Um anexo de uma imagem/GIF",
             "link": "Um link de uma imagem/GIF",
-            "spoiler": "Tenta enviar o resultado como spoiler",
             "text": "O texto para colocar na imagem",
             "togif": "Força resultado como GIF"
         },
@@ -588,20 +566,14 @@
         "noImage": "Você precisa enviar uma imagem/GIF!",
         "noResult": "Não consegui obter uma resposta do servidor de imagens. Por favor, tente novamente.",
         "noServers": "Parece que não consigo entrar em contato com os servidores de imagem, eles podem estar inativos ou ainda iniciando. Por favor, aguarde um pouco.",
-        "noTempServer": "A imagem resultante era maior do que o limite de upload do Discord, então não posso carregá-la.",
         "noParam": "Você precisa enviar texto!",
         "processing": "Processando... isto vai demorar um pouco",
         "ratelimit": "Fui limitado pelo serviço que hospeda essa imagem. Tente enviar sua imagem em outro lugar.",
         "selected": "A imagem foi selecionada para o seu próximo comando.",
         "slowDown": "Por favor, diminua a velocidade um pouco.",
-        "tempSite": "A imagem resultante era maior do que o limite de upload do Discord, portanto, foi enviada para um site externo.",
         "timeout": "A solicitação para obter essa imagem atingiu o tempo limite. Tente novamente, envie sua imagem em outro lugar ou use outra imagem.",
-        "tip": "(Dica: tente clicar com o botão direito do mouse/manter pressionado em uma mensagem e pressione Apps -> Selecionar Imagem. Em seguida, tente novamente.)",
         "tooLong": "A imagem está demorando muito para ser processada (>=10 minutos), por isso o processsamento foi cancelado. Tente usar uma imagem menor.",
         "tryAgain": "Não foi possível concluir o processamento dessa imagem porque o servidor em que ela estava sendo processada caiu. Tente executar seu comando novamente.",
         "unknown": "A imagem resultante não estava em um formato reconhecível. Tente novamente."
-    },
-    "permissions": {
-        "noAttachFiles": "Não tenho a permissão de anexar arquivos!"
     }
 }

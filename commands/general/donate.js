@@ -20,7 +20,6 @@ class DonateCommand extends Command {
         {
           author: {
             name: this.getString("commands.responses.donate.thanks"),
-            iconURL: this.client.user.avatarURL(),
           },
           color: 0xff0000,
           description: desc,

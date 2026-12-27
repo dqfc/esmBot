@@ -1,26 +1,28 @@
-import process from "node:process";
-import commandsConfig from "#config/commands.json" with { type: "json" };
 import { activityChanger, checkBroadcast } from "#utils/activity.js";
-import { send } from "#utils/handler.js";
+import { sendSuggestions } from "#utils/handler.js";
 import { createPage, generateList } from "#utils/help.js";
 import logger from "#utils/logger.js";
 import { getEnv } from "#utils/runtime.js";
+import { checkCall, players } from "#utils/soundplayer.js";
 import type { EventParams } from "#utils/types.js";
+
+const ACTIVITY_INTERVAL_MS = 15 * 60_000;
+
 let ready = false;
 
-let activityInterval: NodeJS.Timeout;
-
 export default async ({ client, database }: EventParams) => {
-  if (ready) return;
+  if (ready) {
+    logger.info("Connected to Bro app again.");
+    // People could have left a call while the bot couldn't see it.
+    for (const connection of players.values()) void checkCall(client, connection);
+    return;
+  }
+  ready = true;
 
-  // send slash command data
-  if (commandsConfig.types.application && !(getEnv("CLUSTER_TYPE") && getEnv("pm_id") !== "1")) {
-    try {
-      await send(client);
-    } catch (e) {
-      logger.log("error", e as string);
-      logger.log("error", "Failed to send command data to Discord, slash/message commands may be unavailable.");
-    }
+  try {
+    await sendSuggestions(client);
+  } catch (e) {
+    logger.error(`Failed to send the list of commands to Bro app, so it won't suggest them: ${e}`);
   }
 
   // generate docs
@@ -32,20 +34,8 @@ export default async ({ client, database }: EventParams) => {
   }
 
   await checkBroadcast(client, database);
-  activityChanger(client);
-  if (!activityInterval) {
-    activityInterval = setInterval(() => activityChanger(client), 900000);
-  }
+  await activityChanger(client);
+  setInterval(() => activityChanger(client), ACTIVITY_INTERVAL_MS);
 
-  ready = true;
-
-  if (getEnv("CLUSTER_TYPE") === "node") {
-    process.send?.({
-      data: {
-        type: "ready",
-      },
-    });
-  }
-
-  if (getEnv("CLUSTER_TYPE") !== "node") logger.log("info", "Started esmBot.");
+  logger.log("info", `Started esmBot as @${client.user.username}, in ${client.cache.servers.size} server(s).`);
 };

@@ -1,25 +1,16 @@
 import os from "node:os";
 import process from "node:process";
-import { VERSION } from "oceanic.js";
 import Command from "#cmd-classes/command.js";
-import { getServers } from "#utils/ipc.js";
+import { getOwner } from "#utils/mentions.js";
 import { detectRuntime, getEnv } from "#utils/runtime.js";
 import packageJson from "../../package.json" with { type: "json" };
 
 class StatsCommand extends Command {
   async run() {
-    if (!this.permissions.has("EMBED_LINKS")) {
-      this.success = false;
-      return this.getString("permissions.noEmbedLinks");
-    }
     const uptime = process.uptime() * 1000;
     const connUptime = this.client.uptime;
-    const owners = getEnv("OWNER")?.split(",") ?? [];
-    let owner;
-    if (owners.length !== 0) {
-      owner = this.client.users.get(owners[0]) ?? (await this.client.rest.users.get(owners[0]));
-    }
-    const servers = await getServers(this.client);
+    const owner = getOwner(this.client);
+    const servers = this.client.cache.servers.size;
     const processMem = `${(process.memoryUsage().heapUsed / 1000 / 1000).toFixed(2)} MB`;
     const runtime = detectRuntime();
     return {
@@ -27,9 +18,8 @@ class StatsCommand extends Command {
         {
           author: {
             name: this.getString("commands.responses.stats.header"),
-            iconURL: this.client.user.avatarURL(),
           },
-          description: this.getString("managedBy", { params: { owner: owner?.username ?? "N/A" } }),
+          description: this.getString("managedBy", { params: { owner: owner?.displayName ?? "N/A" } }),
           color: 0xff0000,
           fields: [
             {
@@ -39,11 +29,6 @@ class StatsCommand extends Command {
             {
               name: this.getString("commands.responses.stats.processUsage"),
               value: processMem,
-              inline: true,
-            },
-            {
-              name: this.getString("commands.responses.stats.totalUsage"),
-              value: (await this.getMem()) ?? processMem,
               inline: true,
             },
             {
@@ -75,7 +60,7 @@ class StatsCommand extends Command {
             },
             {
               name: this.getString("commands.responses.stats.library"),
-              value: `Oceanic ${VERSION}`,
+              value: "axios, ws, werift",
               inline: true,
             },
             {
@@ -84,53 +69,14 @@ class StatsCommand extends Command {
               inline: true,
             },
             {
-              name: this.getString("commands.responses.stats.shard"),
-              value: this.guild ? (this.client.guildShardMap.get(this.guild.id)?.toString() ?? "N/A") : "N/A",
-              inline: true,
-            },
-            {
               name: this.getString("commands.responses.stats.servers"),
-              value: servers
-                ? servers.toString()
-                : this.getString("commands.responses.stats.processOnly", {
-                    params: { count: this.client.guildShardMap.size.toString() },
-                  }),
+              value: servers.toString(),
               inline: true,
             },
           ],
         },
       ],
     };
-  }
-
-  /**
-   * @returns {Promise<string | null>}
-   */
-  getMem() {
-    if (getEnv("CLUSTER_TYPE") === "node") {
-      return new Promise((resolve, reject) => {
-        const listener = (/** @type {{ data: { type: string; totalMem: number; }; }} */ message) => {
-          if (message.data?.type === "memResponse") {
-            clearTimeout(timeout);
-            const value = message.data.totalMem / 1000 / 1000;
-            resolve(`${value.toFixed(2)} MB`);
-            process.off("message", listener);
-          }
-        };
-        process.on("message", listener);
-        const timeout = setTimeout(() => {
-          process.off("message", listener);
-          reject("Timed out");
-        }, 3000);
-        process.send?.({
-          data: {
-            type: "getMem",
-          },
-        });
-      });
-    } else {
-      return Promise.resolve(null);
-    }
   }
 
   static description = "Gets some statistics about me";

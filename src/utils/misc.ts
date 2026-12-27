@@ -1,8 +1,8 @@
 import { execFile as baseExecFile } from "node:child_process";
 import process from "node:process";
 import util from "node:util";
-import { type Client, type Guild } from "oceanic.js";
 import packageJson from "../../package.json" with { type: "json" };
+import type BroClient from "../bro/client.ts";
 import type { DatabasePlugin } from "../database.ts";
 import { disconnect } from "./media.ts";
 import { getEnv } from "./runtime.ts";
@@ -48,8 +48,11 @@ export function random<T>(array: T[]) {
   return array[Math.floor(Math.random() * array.length)];
 }
 
-export async function exit(client: Client, database: DatabasePlugin | undefined) {
-  client.disconnect(false);
+export async function exit(client: BroClient, database: DatabasePlugin | undefined) {
+  // Imported here because the player needs this file too.
+  const { leaveAll } = await import("./soundplayer.ts");
+  leaveAll();
+  client.disconnect();
   if (database) await database.stop();
   disconnect();
   if (getEnv("API_TYPE") !== "ws") {
@@ -57,19 +60,6 @@ export async function exit(client: Client, database: DatabasePlugin | undefined)
     media.shutdown();
   }
   process.exit();
-}
-
-export function maxFileSize(guild: Guild | null) {
-  let fileSize = 20971520;
-  switch (guild?.premiumTier) {
-    case 2:
-      fileSize = 52428800;
-      break;
-    case 3:
-      fileSize = 104857600;
-      break;
-  }
-  return fileSize;
 }
 
 export function formatDuration(ms: number) {

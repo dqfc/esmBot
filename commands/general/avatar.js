@@ -1,43 +1,17 @@
-import { Member } from "oceanic.js";
 import Command from "#cmd-classes/command.js";
-import { getUser, mentionToObject } from "#utils/mentions.js";
 /** @import { CommandFlag } from "#utils/types.js" */
-const imageSize = 512;
 
 class AvatarCommand extends Command {
   async run() {
-    const member = this.getOptionMember("member") ?? this.getOptionUser("member") ?? this.args[0];
-    const server = !!this.getOptionBoolean("server");
-    let self;
-    if (server && this.guild) {
-      self = this.member ?? this.author;
-    } else {
-      self = this.author;
+    const wanted = this.getOptionString("member", true);
+    const user = wanted ? this.getOptionUser("member", true) : this.author;
+    if (!user) {
+      this.success = false;
+      return this.getString("noUser");
     }
-    if (this.type === "classic" && this.message?.mentions.users[0])
-      return (this.message.mentions.members[0] ?? this.message.mentions.users[0])?.avatarURL(undefined, imageSize);
-    if (member && typeof member !== "string") {
-      return (member instanceof Member && !server ? member.user : member).avatarURL(undefined, imageSize);
-    }
-    if (member) {
-      const user = await mentionToObject(this.client, member, "user", {
-        guild: this.guild,
-        server,
-      });
-      if (user) return user.avatarURL(undefined, imageSize);
-    }
-    const query = this.args.join(" ");
-    if (query && this.guild) {
-      const searched = await this.guild.searchMembers({
-        query,
-        limit: 1,
-      });
-      if (searched.length > 0) {
-        const user = await getUser(this.client, this.guild, searched[0].user.id, server);
-        if (user) return user.avatarURL(undefined, imageSize);
-      }
-    }
-    return self.avatarURL(undefined, imageSize);
+    if (user.avatarUrl) return this.client.fileUrl(user.avatarUrl);
+    this.success = false;
+    return this.getString(`commands.responses.avatar.${user.id === this.author.id ? "noSelfAvatar" : "noUserAvatar"}`);
   }
 
   static description = "Gets a user's avatar";
@@ -48,12 +22,6 @@ class AvatarCommand extends Command {
       name: "member",
       type: "user",
       description: "The member to get the avatar from",
-      classic: true,
-    },
-    {
-      name: "server",
-      type: "boolean",
-      description: "Gets a user's server avatar",
       classic: true,
     },
   ];

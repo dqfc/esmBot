@@ -33,14 +33,12 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
     return {
       buffer: Buffer.alloc(0),
       type: "nocmd",
-      spoiler: false,
     };
   }
 
   let inputBuffer: Buffer | undefined;
   let fileType: string | undefined;
   let mediaType: MediaTypes | undefined;
-  let spoiler = false;
   try {
     for (const media of object.inputs) {
       const res = await request(new URL(media.path), supportedTypes, false);
@@ -48,7 +46,6 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
         inputBuffer = res.buf;
         fileType = res.type;
         mediaType = res.mediaType;
-        spoiler = media.spoiler;
         break;
       }
     }
@@ -58,11 +55,8 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
     return {
       buffer: Buffer.alloc(0),
       type: e,
-      spoiler: false,
     };
   }
-
-  if (object.spoiler) spoiler = true;
 
   let chosenFunc = possibleFuncs.find((v) => v.type === mediaType);
   if (!chosenFunc) {
@@ -70,7 +64,6 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
       return {
         buffer: Buffer.alloc(0),
         type: "nomedia",
-        spoiler: false,
       };
     } else {
       chosenFunc = possibleFuncs[0];
@@ -82,7 +75,6 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
     return {
       buffer: Buffer.alloc(0),
       type: "noanim",
-      spoiler: false,
     };
   }
 
@@ -109,6 +101,5 @@ export default async function run(object: MediaParams): Promise<JobOutput> {
   return {
     buffer: data,
     type,
-    spoiler,
   };
 }

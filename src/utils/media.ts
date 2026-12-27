@@ -8,7 +8,7 @@ import MediaConnection from "./mediaConnection.ts";
 import run from "./mediaRunner.ts";
 import { random } from "./misc.ts";
 import { getEnv } from "./runtime.ts";
-import { mediaTypes, type MediaParams, type MediaTypes } from "./types.ts";
+import { type JobOutput, mediaTypes, type MediaParams, type MediaTypes } from "./types.ts";
 
 let mediaLib: import("./mediaLib.ts").MediaLib | undefined;
 
@@ -40,6 +40,42 @@ const localPrefixes: [string, number, IPVersion][] = [
 const blockList = new BlockList();
 for (const [prefix, bits, type] of localPrefixes) {
   blockList.addSubnet(prefix, bits, type);
+}
+
+const guard = new Agent({
+  connect: {
+    blockList,
+  },
+});
+
+function isBroApp(url: URL) {
+  const broUrl = getEnv("BRO_URL");
+  return !!broUrl && URL.canParse(broUrl) && url.origin === new URL(broUrl).origin;
+}
+
+/** Opens a link someone gave, without letting it reach into the bot's own network. */
+function guardedFetch(url: URL) {
+  return fetch(url, {
+    signal: AbortSignal.timeout(15000),
+    // node's built-in fetch currently does not expose the agent/dispatcher class (??)
+    // so we pull in undici for now to use its agent implementation to provide
+    // an IP blocklist
+    // (why isn't this exposed by default, what the hell node)
+    // related PR: https://github.com/nodejs/undici/pull/5660
+    // Bro app itself is allowed, since it may be running right next to the bot.
+    dispatcher: isBroApp(url) ? undefined : guard,
+    headers: {
+      "User-Agent": `Mozilla/5.0 (compatible; esmBot/${getEnv("ESMBOT_VER")})`,
+    },
+  });
+}
+
+/** Follows a link to where it really ends up. */
+export async function resolveURL(url: URL) {
+  const res = await guardedFetch(url);
+  await res.body?.cancel();
+  if (!res.ok) throw new Error(`That link replied with status ${res.status}`);
+  return res.url;
 }
 
 export async function initMediaLib() {
@@ -94,22 +130,7 @@ export async function request(
   let url: string;
 
   try {
-    const res = await fetch(media, {
-      signal: AbortSignal.timeout(15000),
-      // node's built-in fetch currently does not expose the agent/dispatcher class (??)
-      // so we pull in undici for now to use its agent implementation to provide
-      // an IP blocklist
-      // (why isn't this exposed by default, what the hell node)
-      // related PR: https://github.com/nodejs/undici/pull/5660
-      dispatcher: new Agent({
-        connect: {
-          blockList,
-        },
-      }),
-      headers: {
-        "User-Agent": `Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com) esmBot/${getEnv("ESMBOT_VER")}`,
-      },
-    });
+    const res = await guardedFetch(media);
     url = res.url;
     if (res.status === 429) throw "ratelimit";
 
@@ -246,24 +267,17 @@ async function getIdeal(object: MediaParams): Promise<MediaConnection | undefine
 
 let running = 0;
 
-export async function runMediaJob(params: MediaParams): Promise<{ buffer: Buffer; type: string; spoiler: boolean }> {
+export async function runMediaJob(params: MediaParams): Promise<JobOutput> {
   if (getEnv("API_TYPE") === "ws") {
     const currentServer = await getIdeal(params);
     if (!currentServer)
       return {
         buffer: Buffer.alloc(0),
         type: "nocmd",
-        spoiler: false,
       };
     try {
       await currentServer.queue(BigInt(params.id), params);
-      const result = await currentServer.wait(BigInt(params.id));
-      if (result.sent)
-        return {
-          buffer: result.data,
-          type: "sent",
-          spoiler: false,
-        };
+      await currentServer.wait(BigInt(params.id));
       const output = await currentServer.getOutput(params.id);
       return output;
     } catch (e) {
@@ -275,7 +289,6 @@ export async function runMediaJob(params: MediaParams): Promise<{ buffer: Buffer
     return {
       buffer: Buffer.alloc(0),
       type: "noresult",
-      spoiler: false,
     };
   }
   if (run) {

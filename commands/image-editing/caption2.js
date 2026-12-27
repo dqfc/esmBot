@@ -26,7 +26,7 @@ const words = [
 
 class CaptionTwoCommand extends MediaCommand {
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     const font = this.getOptionString("font");
     return {
       caption: newArgs?.trim()

@@ -12,7 +12,7 @@ class MemeCommand extends MediaCommand {
   }
 
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     const [topText, bottomText] = newArgs.split(/(?<!\\),/).map((elem) => elem.trim());
     const font = this.getOptionString("font");
     return {

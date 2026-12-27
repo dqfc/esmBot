@@ -1,70 +1,17 @@
-import { Member } from "oceanic.js";
 import Command from "#cmd-classes/command.js";
-import { getUser, mentionToObject } from "#utils/mentions.js";
 /** @import { CommandFlag } from "#utils/types.js" */
-const imageSize = 4096;
 
 class BannerCommand extends Command {
-  // this command sucks a little bit more again
   async run() {
-    const member = this.getOptionMember("member") ?? this.getOptionUser("member") ?? this.args[0];
-    const server = !!this.getOptionBoolean("server");
-    const self =
-      server && this.guild
-        ? await this.client.rest.guilds.getMember(this.guild.id, this.author.id)
-        : await this.client.rest.users.get(this.author.id); // banners are only available over REST
-    if (this.type === "classic" && this.message?.mentions.users[0]) {
-      return (
-        (server && this.guild
-          ? await this.client.rest.guilds.getMember(this.guild.id, this.message.mentions.members[0].id)
-          : await this.client.rest.users.get(this.message.mentions.users[0].id)
-        )?.bannerURL(undefined, imageSize) ??
-        self.bannerURL(undefined, imageSize) ??
-        this.getString("commands.responses.banner.noUserBanner")
-      );
+    const wanted = this.getOptionString("member", true);
+    const user = wanted ? this.getOptionUser("member", true) : this.author;
+    if (!user) {
+      this.success = false;
+      return this.getString("noUser");
     }
-    if (member && typeof member !== "string") {
-      let restMember;
-      if (member instanceof Member && server && this.guild) {
-        restMember = await this.client.rest.guilds.getMember(this.guild.id, member.id);
-      } else {
-        restMember = await this.client.rest.users.get(member.id);
-      }
-      return (
-        restMember.bannerURL(undefined, imageSize) ??
-        self.bannerURL(undefined, imageSize) ??
-        this.getString("commands.responses.banner.noUserBanner")
-      );
-    }
-    if (member) {
-      const user = await mentionToObject(this.client, member, "user", {
-        guild: this.guild,
-        server,
-        rest: true,
-      });
-      if (user?.banner)
-        return (
-          user.bannerURL(undefined, imageSize) ??
-          self.bannerURL(undefined, imageSize) ??
-          this.getString("commands.responses.banner.noUserBanner")
-        );
-    }
-    const query = this.args.join(" ");
-    if (query && this.guild) {
-      const searched = await this.guild.searchMembers({
-        query,
-        limit: 1,
-      });
-      if (searched.length > 0) {
-        const user = await getUser(this.client, this.guild, searched[0].user.id, server, true);
-        return (
-          user.bannerURL(undefined, imageSize) ??
-          self.bannerURL(undefined, imageSize) ??
-          this.getString("commands.responses.banner.noUserBanner")
-        );
-      }
-    }
-    return self.bannerURL(undefined, imageSize) ?? this.getString("commands.responses.banner.noSelfBanner");
+    if (user.bannerUrl) return this.client.fileUrl(user.bannerUrl);
+    this.success = false;
+    return this.getString(`commands.responses.banner.${user.id === this.author.id ? "noSelfBanner" : "noUserBanner"}`);
   }
 
   static description = "Gets a user's banner";
@@ -75,12 +22,6 @@ class BannerCommand extends Command {
       name: "member",
       type: "user",
       description: "The member to get the banner from",
-      classic: true,
-    },
-    {
-      name: "server",
-      type: "boolean",
-      description: "Gets a user's server banner",
       classic: true,
     },
   ];

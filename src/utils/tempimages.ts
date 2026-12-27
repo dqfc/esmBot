@@ -1,14 +1,5 @@
 import { lstat, readdir, rm, stat, writeFile } from "node:fs/promises";
-import {
-  type Client,
-  CommandInteraction,
-  Constants,
-  type File,
-  type InteractionContent,
-  type Message,
-} from "oceanic.js";
-import { selectedImages } from "./collections.ts";
-import { getString } from "./i18n.ts";
+import type { OutgoingFile } from "../bro/types.ts";
 import logger from "./logger.ts";
 import { getEnv } from "./runtime.ts";
 
@@ -22,72 +13,18 @@ type FileStats = {
 let dirSizeCache: number;
 let threshold: number | undefined;
 
-export async function upload(
-  client: Client,
-  result: File & { flags?: number },
-  context: CommandInteraction | Message,
-  tempdir: string,
-) {
-  const filename = `${Math.random().toString(36).substring(2, 15)}.${result.name.split(".")[1]}`;
-  await writeFile(`${tempdir}/${filename}`, result.contents);
+/** Saves a file that's too big for Bro app to the web server's folder. Returns its address. */
+export async function upload(file: OutgoingFile, tempdir: string) {
+  const filename = `${Math.random().toString(36).substring(2, 15)}.${file.name.split(".").at(-1)}`;
+  await writeFile(`${tempdir}/${filename}`, file.contents);
 
-  if (threshold && tempdir) {
-    const size = dirSizeCache + result.contents.length;
+  if (threshold) {
+    const size = dirSizeCache + file.contents.length;
     dirSizeCache = size;
     await removeOldImages(size, tempdir);
   }
 
-  const imageURL = `${getEnv("TMP_DOMAIN") || "https://tmp.esmbot.net"}/${filename}`;
-  const payload: InteractionContent = {
-    components: [
-      {
-        type: Constants.ComponentTypes.MEDIA_GALLERY,
-        items: [
-          {
-            media: { url: imageURL },
-            spoiler: result.name.startsWith("SPOILER_"),
-          },
-        ],
-      },
-      {
-        type: Constants.ComponentTypes.TEXT_DISPLAY,
-        content: `-# ${getString("image.tempSite", {
-          locale: context instanceof CommandInteraction ? context.locale : undefined,
-        })}`,
-      },
-    ],
-    flags: (result.flags ?? 0) | Constants.MessageFlags.IS_COMPONENTS_V2,
-  };
-  let authorId: string;
-  if (context instanceof CommandInteraction) {
-    authorId = context.user.id;
-    await context.createFollowup(payload);
-
-    // save media if used outside of guild/dms
-    if (context.authorizingIntegrationOwners[0] === undefined) {
-      selectedImages.set(authorId, {
-        path: imageURL,
-        spoiler: result.name.startsWith("SPOILER_"),
-        result: true,
-      });
-    }
-  } else {
-    authorId = context.author.id;
-    await client.rest.channels.createMessage(
-      context.channelID,
-      Object.assign(payload, {
-        messageReference: {
-          channelID: context.channelID,
-          messageID: context.id,
-          guildID: context.guildID ?? undefined,
-          failIfNotExists: false,
-        },
-        allowedMentions: {
-          repliedUser: false,
-        },
-      }),
-    );
-  }
+  return `${getEnv("TMP_DOMAIN") || "https://tmp.esmbot.net"}/${filename}`;
 }
 
 async function removeOldImages(s: number, tempdir: string) {

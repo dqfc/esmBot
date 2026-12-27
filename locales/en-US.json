@@ -13,8 +13,8 @@
       "banner": "Gets a user's banner",
       "base64": "Encodes/decodes a Base64 string",
       "broadcast": "Broadcasts a playing message until the command is run again or the bot restarts",
-      "channel": "Enables/disables classic commands in a channel (use server settings for slash commands)",
-      "command": "Enables/disables a classic command for a server (use server settings for slash commands)",
+      "channel": "Enables/disables commands in a channel",
+      "command": "Enables/disables a command for a server",
       "count": "Gets how many times every command was used",
       "donate": "Learn more about how you can support esmBot's development",
       "emote": "Gets a raw emoji image",
@@ -26,15 +26,14 @@
       "mediastats": "Gets some statistics about the media servers",
       "info": "Gets some info and credits about me",
       "lengthen": "Lengthens a short URL",
-      "ping": "Pings Discord's servers",
+      "ping": "Checks how fast Bro app answers",
       "prefix": "Checks/changes the server prefix",
       "raw": "Gets a direct image URL (useful for saving GIFs from sites like Tenor)",
       "reload": "Reloads a command",
       "restart": "Restarts me",
-      "snowflake": "Converts a Discord snowflake id into a timestamp",
-      "soundreload": "Attempts to reconnect to all available Lavalink nodes",
+      "snowflake": "Converts a Discord snowflake ID into a date",
+      "soundreload": "Checks if everything needed for music is installed",
       "stats": "Gets some statistics about me",
-      "sticker": "Gets a raw sticker image",
       "youtube": "Searches YouTube",
       "blur": "Blurs an image",
       "bounce": "Makes an image bounce up and down",
@@ -92,9 +91,10 @@
       "whisper": "Adds a Whisper style caption to an image",
       "wide": "Stretches an image to 19x its width",
       "woow": "Mirrors the top of an image onto the bottom",
-      "Select Image": "No description found",
       "music": "Handles music playback",
-      "tags": "The main tags command. Check the help page for more info: https://esmbot.net/help.html"
+      "tags": "The main tags command. Check the help page for more info: https://esmbot.net/help.html",
+      "page": "Jumps to a page in the last list you opened",
+      "selectimage": "Picks an image for your next command (use it as a reply, or with a link or upload)"
     },
     "flagNames": {
       "8ball": {
@@ -149,7 +149,6 @@
         "emoji": "emoji"
       },
       "eval": {
-        "broadcast": "broadcast",
         "code": "code"
       },
       "exec": {
@@ -358,8 +357,8 @@
         "message": "The message to broadcast"
       },
       "channel": {
-        "enable": "Enables classic commands in a channel",
-        "disable": "Disables classic commands in a channel"
+        "enable": "Enables commands in a channel",
+        "disable": "Disables commands in a channel"
       },
       "channel enable": {
         "text": "The text to decode"
@@ -368,8 +367,8 @@
         "text": "The text to encode"
       },
       "command": {
-        "enable": "Enables a classic command",
-        "disable": "Disables a classic command"
+        "enable": "Enables a command",
+        "disable": "Disables a command"
       },
       "command enable": {
         "text": "The text to decode"
@@ -384,7 +383,6 @@
         "emoji": "The emoji you want to get"
       },
       "eval": {
-        "broadcast": "Execute on all bot processes (only use if you know what you're doing!)",
         "code": "The code to execute"
       },
       "exec": {
@@ -404,7 +402,7 @@
       },
       "reload": {
         "cmd": "The command to reload",
-        "skipsend": "Skips sending new application command data to Discord"
+        "skipsend": "Skips sending the list of commands to Bro app again"
       },
       "snowflake": {
         "id": "A snowflake ID"
@@ -531,7 +529,7 @@
         "list": "Lists every tag in this server",
         "owner": "Gets the owner of a tag",
         "random": "Gets a random tag",
-        "role": "Manage role permissions for tags"
+        "role": "Choose who can add tags"
       },
       "tags add": {
         "name": "The name of the tag",
@@ -600,7 +598,6 @@
       "snowflake": "snowflake",
       "soundreload": "soundreload",
       "stats": "stats",
-      "sticker": "sticker",
       "youtube": "youtube",
       "blur": "blur",
       "bounce": "bounce",
@@ -658,7 +655,6 @@
       "whisper": "whisper",
       "wide": "wide",
       "woow": "woow",
-      "Select Image": "Select Image",
       "music": "music",
       "tags": "tags"
     },
@@ -836,7 +832,7 @@
       },
       "emote": {
         "invalidEmoji": "You need to provide a valid emoji to get an image!",
-        "noInput": "I couldn't find an emoji in that message!"
+        "noInput": "You need to provide an emoji, or reply to a message that has one!"
       },
       "eval": {
         "botOwnerOnly": "Only the bot owner can use eval!"
@@ -857,7 +853,6 @@
       },
       "host": {
         "currentHost": "The current voice channel host is **{{member}}**",
-        "currentHostId": "The current voice channel host is a user with the ID `{{id}}`.",
         "notHost": "Only the current voice session host can choose another host!",
         "notMember": "That user isn't in this server!",
         "noUser": "I can't find that user!"
@@ -866,9 +861,7 @@
         "clickHere": "Click here!",
         "credits": "Bot by **[Essem](https://essem.space)** and **[various contributors](https://github.com/esmBot/esmBot/graphs/contributors)**\nLogo by **[MintBurrow](https://twitter.com/MintBurrow)**",
         "creditsHeader": "Credits:",
-        "officialServer": "Official Server:",
         "privacyPolicy": "Privacy Policy:",
-        "processOnly": "{{count}} (for this process only)",
         "sourceCode": "Source Code:",
         "totalServers": "Total Servers:",
         "translate": "Translate:",
@@ -903,14 +896,11 @@
       "music": {
         "invalid": "That isn't a valid music command!"
       },
-      "nowplaying": {
-        "noTrack": "There was an issue getting the current track."
-      },
       "ping": {
         "latency": "Latency: {{latency}}ms",
         "ping": "Ping?",
         "pong": "Pong!",
-        "shardLatency": "Shard Latency: {{latency}}ms"
+        "gatewayLatency": "Connection Latency: {{latency}}ms"
       },
       "play": {
         "noInput": "You need to provide what you want to play!"
@@ -964,9 +954,9 @@
         "noInput": "You need to provide a snowflake ID!"
       },
       "soundreload": {
-        "connected": "Successfully connected to {{length}} Lavalink node(s).",
-        "botOwnerOnly": "Only the bot owner can reload Lavalink!",
-        "failed": "I couldn't connect to any Lavalink nodes!"
+        "botOwnerOnly": "Only the bot owner can do that!",
+        "ready": "Everything needed for music is installed.",
+        "missing": "Music won't work until these are installed: {{programs}}"
       },
       "stats": {
         "botUptime": "Bot Uptime",
@@ -976,22 +966,12 @@
         "host": "Host",
         "library": "Library",
         "nodeVersion": "Node.js Version",
-        "processOnly": "{{count}} (for this process only)",
         "processUsage": "Process Memory Usage",
         "servers": "Servers",
-        "shard": "Shard",
-        "totalUsage": "Total Memory Usage",
         "unknownVersion": "Runtime Version",
         "version": "Version"
       },
-      "sticker": {
-        "apng": "This sticker is an APNG; however, since Discord doesn't allow displaying APNGs outside of stickers, you'll have to save it or open it in your browser to view it.",
-        "lottie": "I can't display this sticker because it uses the Lottie animation format; however, I can give you the raw JSON link to it:",
-        "noInput": "You need to provide a sticker!",
-        "unknown": "I don't recognize that sticker format!"
-      },
       "stop": {
-        "ended": "The current voice channel session has ended.",
         "notHost": "Only the current voice session host can stop the music!"
       },
       "tags": {
@@ -1001,25 +981,26 @@
         "deleteName": "You need to provide the name of the tag you want to delete!",
         "edited": "The tag `{{name}}` has been edited!",
         "editName": "You need to provide the name of the tag you want to edit!",
-        "existingRole": "That role already has permission to manage tags!",
+        "existingRole": "Everyone can already add tags!",
         "exists": "This tag already exists!",
         "invalid": "That tag doesn't exist!",
         "invalidName": "You can't make a tag with that name!",
         "list": "Tag List",
-        "missingRole": "You can't remove a role that hasn't already been added!",
+        "missingRole": "Only admins can add tags already!",
         "noInput": "You need to provide the name of the tag you want to view!",
-        "noRole": "You need to provide a role to add/remove!",
+        "noRole": "Admins can always add tags, so the only thing to add or remove here is `everyone`.",
         "noRolePerms": "You don't have permission to create tags!",
-        "noRoles": "No roles are currently allowed to manage tags!",
         "noTags": "I couldn't find any tags!",
         "notOwner": "You don't own this tag!",
-        "notOwnerRole": "You need to have the \"Manage Messages\" permission to add/remove tag roles!",
+        "notOwnerRole": "You need to be an admin of this server to choose who can add tags!",
         "ownedBy": "This tag is owned by **{{user}}** (`{{id}}`).",
         "ownedById": "I couldn't find exactly who owns this tag, but I was able to get their ID: `{{id}}`",
         "ownerName": "You need to provide the name of the tag you want to check the owner of!",
-        "roleAdded": "The role `{{name}}` has been added to the list of allowed roles.",
-        "roleList": "Allowed Roles",
-        "roleRemoved": "The role `{{name}}` has been removed from the list of allowed roles."
+        "roleAdded": "Everyone in this server can now add tags.",
+        "roleRemoved": "Only admins can add tags now.",
+        "noContent": "You need to provide what the tag should say!",
+        "rolesEveryone": "Everyone in this server can add tags.",
+        "rolesAdmins": "Only the owner and admins of this server can add tags."
       },
       "toggle": {
         "notHost": "Only the current voice session host can pause/resume the music!",
@@ -1033,10 +1014,24 @@
         "noEngines": "There are no search engines configured on this instance of esmBot!",
         "noInput": "You need to provide something to search for!",
         "noResults": "I couldn't find any results!"
+      },
+      "avatar": {
+        "noSelfAvatar": "You don't have a picture!",
+        "noUserAvatar": "This user doesn't have a picture!"
+      },
+      "page": {
+        "noInput": "You need to provide the page you want to go to!",
+        "noList": "You don't have a list open in this channel!",
+        "invalid": "That list doesn't have that many pages!"
+      },
+      "volume": {
+        "changed": "The volume has been changed to `{{volume}}`.",
+        "noInput": "You need to provide a volume between 0 and 100!",
+        "notHost": "Only the current voice session host can change the volume!"
       }
     }
   },
-  "error": "Uh oh! I ran into an error while running this command. Please report the content of the attached file at the following link or on the esmBot Support server:",
+  "error": "Uh oh! I ran into an error while running this command. Please report the content of the attached file here:",
   "errorCaps": "ERROR",
   "guildOnly": "This command only works in servers!",
   "image": {
@@ -1048,22 +1043,20 @@
       "image": "image",
       "link": "link",
       "media": "media",
-      "spoiler": "spoiler",
       "text": "text",
       "togif": "togif",
       "filename": "filename",
       "alt": "alt"
     },
     "flags": {
-      "ephemeral": "Attempt to send output as an ephemeral/temporary response",
+      "ephemeral": "Send the result to you in a direct message",
       "image": "An image/GIF attachment",
       "link": "An image/GIF URL",
       "media": "A media attachment",
-      "spoiler": "Attempt to send output as a spoiler",
       "text": "The text to put on the image",
       "togif": "Force GIF output",
       "filename": "Custom filename of the resulting media",
-      "alt": "Alt text in the resulting media"
+      "alt": "A description to post with the result"
     },
     "frames": "That GIF has way too many frames (over 1000)!",
     "large": "That file is too large (>= 40MB)! Try using a smaller file.",
@@ -1072,20 +1065,19 @@
     "noImage": "You need to provide an image/GIF!",
     "noResult": "I couldn't get a response from the media server. Please try again.",
     "noServers": "I can't seem to contact the media servers, they might be down or still trying to start up. Please wait a little bit.",
-    "noTempServer": "The resulting file was larger than Discord's upload limit, so I can't upload it.",
+    "noTempServer": "The resulting file was larger than Bro app's upload limit, so I can't upload it.",
     "noParam": "You need to provide some text!",
     "notWorking": "I couldn't find a way to process this image; this likely means that I haven't been set up correctly. Please contact the bot owner.",
     "pixelLimit": "That image is too big (over 64 megapixels)! Try using a smaller image.",
     "processing": "Processing... This might take a while",
     "ratelimit": "I've been ratelimited by the server hosting that image. Try uploading your image somewhere else.",
-    "rerun": "Run {{command}} with image",
-    "rerunning": "Running `{{command}}` again with the selected image. (Tip: you can also use Select Image before running a command.)",
+    "rerun": "React with {{emoji}} to run `{{command}}` with it.",
     "selected": "The image has been selected for your next command.",
     "slowDown": "Please slow down a bit.",
     "small": "That image is too small to apply this effect to!",
-    "tempSite": "The result was larger than Discord's upload limit, so it was uploaded to an external site instead.",
+    "tempSite": "The result was larger than Bro app's upload limit, so it was uploaded to an external site instead.",
     "timeout": "The request to get that image timed out. Please try again, upload your image elsewhere, or use another image.",
-    "tip": "(Tip: try right-clicking/holding on a message and press Apps -> {{name}} -> Select Image, then try again.)",
+    "tip": "(Tip: try replying to a message that has one with `{{command}}`, then try again.)",
     "tooLong": "The image is taking too long to process (>=10 minutes), so the job was cancelled. Try using a smaller image.",
     "tryAgain": "This job couldn't be completed because the server it was running on went down. Try running your command again.",
     "unknown": "The output wasn't in a recognizable format. Please try again."
@@ -1093,51 +1085,47 @@
   "managedBy": "This instance is managed by **{{owner}}**",
   "noDatabase": "This command is unavailable on stateless instances of esmBot.",
   "pagination": {
-    "back": "Back",
-    "cantChangePage": "You can't change the page on a command you didn't run!",
-    "delete": "Delete",
-    "forward": "Forward",
-    "jump": "Jump",
-    "jumpTo": "What page do you want to jump to?",
     "page": "Page {{page}} of {{amount}}",
-    "pageNumber": "Page Number"
-  },
-  "permissions": {
-    "noAttachFiles": "I don't have the `Attach Files` permission!",
-    "noEmbedLinks": "I don't have the `Embed Links` permission!"
+    "hint": "React {{back}} {{forward}} to turn the page or {{delete}} to delete, or use /page"
   },
   "sound": {
     "addedToQueue": "Your {{type}} `{{name}}` has been added to the queue!",
     "artist": "Artist",
     "blank": "(blank)",
-    "cantJoin": "I can't join this voice channel! Make sure I have the right permissions.",
+    "cantJoin": "I can't join this voice channel! Try again in a bit.",
     "channel": "Channel",
     "endedInChannel": "The voice channel session in `{{channel}}` has ended.",
     "error": "Looks like there was an error during sound playback:",
     "looping": "Looping?",
     "newHost": "{{member}} is the new voice channel host.",
     "no": "No",
-    "noConnection": "Something odd happened to the voice connection; try playing your song again.",
-    "node": "Node",
-    "noManager": "The sound commands are still starting up!",
     "noQueue": "There's nothing in the queue!",
-    "noResponse": "I couldn't get a response from the audio server.",
     "noSong": "I couldn't find that song!",
-    "notConnected": "I'm not connected to any audio servers!",
     "notInVoice": "I'm not in a voice channel!",
     "notPlaying": "I'm not playing anything!",
-    "notVoiceChannel": "The channel I was given isn't a voice channel!",
     "noVoiceState": "You need to be in a voice channel first!",
     "nowPlaying": "Now Playing",
     "queue": "Queue",
-    "serversDown": "Hmmm, seems that all of the audio servers are down. Try again in a bit.",
     "title": "Title",
-    "unknown": "Unknown",
     "waitingForHost": "Waiting 10 seconds for the host to return...",
     "waitingForSomeone": "Waiting 10 seconds for someone to return...",
-    "yes": "Yes"
+    "yes": "Yes",
+    "notSetUp": "I can't play music, because I haven't been set up for it. Please contact the bot owner."
   },
-  "support": "Join esmBot Support",
   "timeFormat": "{{days}} days, {{hours}} hrs, {{minutes}} mins, {{seconds}} secs",
-  "tooLarge": "The result was too large, so here it is as a file:"
+  "tooLarge": "The result was too large, so here it is as a file:",
+  "noUser": "I can't find that user!",
+  "usage": {
+    "usage": "Usage: `{{usage}}` (run `{{help}}` to see everything it can do)",
+    "unknown": "There's no option called `--{{name}}` here. If it's part of your text, put the text in quotes.",
+    "noValue": "`--{{name}}` needs a value, like `--{{name}}=\"something\"`.",
+    "boolean": "`{{name}}` can only be `true` or `false`.",
+    "number": "`{{name}}` has to be a number.",
+    "integer": "`{{name}}` has to be a whole number.",
+    "min": "`{{name}}` has to be {{min}} or more.",
+    "max": "`{{name}}` can't be more than {{max}}.",
+    "range": "`{{name}}` has to be between {{min}} and {{max}}.",
+    "tooLong": "`{{name}}` can't be longer than {{max}} characters.",
+    "choice": "`{{name}}` has to be one of these: {{choices}}"
+  }
 }

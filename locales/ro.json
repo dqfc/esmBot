@@ -14,7 +14,6 @@
             "reload": "Reîncarcă o comandă",
             "restart": "Repornește esmBot",
             "stats": "Obține niște statistici despre esmBot",
-            "sticker": "Obține imaginea unui sticker",
             "youtube": "Caută pe YouTube",
             "reddit": "Adaugă filigranul Reddit la o imagine",
             "bird": "Obține o imagine aleatorie a unei păsări",
@@ -25,14 +24,9 @@
             "emote": "Obține o imagine al unei emoji",
             "donate": "Află mai multe despre cum poți sprijini dezvoltarea esmBot",
             "count": "Obține numărul de utilizări a fiecărei comenzi",
-            "command": "Activează/dezactivează o comandă clasică într-un server (comenzile slash le modifici în setări)",
-            "channel": "Activează/dezactivează o comandă clasică într-un canal (comenzile slash le modifici în setări)",
             "broadcast": "Transmite un mesaj de stare până când comanda este rulată din nou sau botul este repornit",
             "prefix": "Verifică/schimbă prefixul serverului",
-            "ping": "Verifică conexiunea la serverele Discord",
             "lengthen": "Prelungește o adresă URL scurtă",
-            "snowflake": "Transformă un ID snowflake Discord într-o marcă temporală",
-            "soundreload": "Încearcă reconectarea la toate nodurile Lavalink disponibile",
             "blur": "Blurează o imagine",
             "bounce": "Face o imagine să sară în sus și în jos",
             "caption": "Adaugă un titlu la o imagine",
@@ -79,7 +73,6 @@
             "tile": "Creează un șablon de dale dintr-o imagine",
             "uncanny": "Creează o imagine Mr. Incredible Devine Ciudat (separă textul stânga/dreapta cu o virgulă)",
             "woow": "Oglindește partea de sus a unei imagini în partea de jos",
-            "Select Image": "Nu a fost găsită nicio descriere",
             "music": "Gestionează redarea muzicii",
             "tags": "Comanda principală pentru etichete. Vezi mai multe detalii aici: https://esmbot.net/help.html",
             "raw": "Obține o adresă URL pentru o imagine (util pentru salvarea GIF-urilor de pe site-uri ca Tenor)",
@@ -134,8 +127,7 @@
                 "emoji": "emoji"
             },
             "eval": {
-                "code": "cod",
-                "broadcast": "difuzează"
+                "code": "cod"
             },
             "help": {
                 "command": "comandă"
@@ -393,10 +385,6 @@
             "base64 encode": {
                 "text": "Textul de codificat"
             },
-            "channel": {
-                "enable": "Activează comenzile clasice într-un canal",
-                "disable": "Dezactivează comenzile clasice dintr-un canal"
-            },
             "channel enable": {
                 "text": "Textul de decodat"
             },
@@ -418,10 +406,6 @@
             "count": {
                 "command": "Comanda pentru care să vezi numărul de utilizări"
             },
-            "command": {
-                "enable": "Activează o comandă clasică",
-                "disable": "Dezactivează o comandă clasică"
-            },
             "exec": {
                 "cmd": "Comanda de executat"
             },
@@ -435,8 +419,7 @@
                 "prefix": "Prefixul serverului pe care vrei să îl folosești"
             },
             "reload": {
-                "cmd": "Comanda de reîncărcat",
-                "skipsend": "Omite trimiterea datelor noi despre comenzile aplicației către Discord"
+                "cmd": "Comanda de reîncărcat"
             },
             "snowflake": {
                 "id": "Un ID snowflake"
@@ -527,8 +510,7 @@
                 "get": "Obține o etichetă",
                 "list": "Listează fiecare etichetă de pe acest server",
                 "owner": "Obține proprietarul unei etichete",
-                "random": "Obține o etichetă aleatorie",
-                "role": "Gestionează permisiunile de roluri pentru etichete"
+                "random": "Obține o etichetă aleatorie"
             },
             "tags add": {
                 "name": "Numele etichetei",
@@ -548,8 +530,7 @@
                 "name": "Numele etichetei"
             },
             "eval": {
-                "code": "Codul de executat",
-                "broadcast": "Execută pe toate procesele (numai folosește dacă știi ce faci!)"
+                "code": "Codul de executat"
             },
             "image": {
                 "query": "Interogarea pe care vrei să o cauți"
@@ -620,7 +601,6 @@
             "snowflake": "snowflake",
             "soundreload": "reîncarcăsunete",
             "stats": "statistici",
-            "sticker": "sticker",
             "youtube": "youtube",
             "blur": "blurare",
             "bounce": "salt",
@@ -667,7 +647,6 @@
             "wall": "perete",
             "whisper": "șoptește",
             "wide": "lat",
-            "Select Image": "Selectează o imagine",
             "music": "muzică",
             "waaw": "waaw",
             "woow": "woow",
@@ -752,9 +731,7 @@
             "image": "O imagine sau un GIF atașat",
             "link": "O adresă URL a unei imagini sau a unui GIF",
             "text": "Textul de pus pe imagine",
-            "togif": "Forțează rezultatul ca GIF",
-            "spoiler": "Încearcă să trimiți rezultatul ca un spoiler",
-            "ephemeral": "Încearcă să trimiți rezultatul ca un răspuns efemer/temporar"
+            "togif": "Forțează rezultatul ca GIF"
         },
         "frames": "Acest GIF are prea multe cadre (peste 1000)!",
         "large": "Imaginea este prea mare (>= 40MB)! Încearcă să utilizezi o imagine mai mică.",
@@ -767,7 +744,6 @@
         "couldNotFind": "Nu am găsit o imagine în acel mesaj!",
         "empty": "Rezultatul a fost gol!",
         "tryAgain": "Cererea de procesare a imaginii nu a putut fi finalizată deoarece serverul pe care rula s-a defectat. Încearcă să rulezi comanda din nou.",
-        "tip": "(Sfat: încearcă să dai clic dreapta sau să ții apăsat pe un mesaj și să apeși Aplicații -> Selectează o imagine, apoi încearcă din nou.)",
         "tooLong": "Procesarea imaginii durează prea mult (>= 10 minute), așa că cererea de procesare a fost anulată. Încearcă să folosești o imagine mai mică.",
         "unknown": "Imaginea rezultat nu a fost într-un format cunoscut. Te rog să încerci din nou.",
         "timeout": "Solicitarea de a obține acea imagine a expirat. Încearcă din nou, încarcă imaginea în altă parte sau utilizează o altă imagine.",
@@ -775,25 +751,13 @@
             "image": "imagine",
             "ephemeral": "efemer",
             "link": "adresă",
-            "spoiler": "spoiler",
             "text": "text",
             "togif": "îngif"
         },
-        "noTempServer": "Imaginea obținută a fost mai mare decât limita de încărcare a Discord, așa că nu o pot încărca.",
         "processing": "Procesez... Poate dura ceva timp",
         "ratelimit": "Am atins limita de cereri către serverul care găzduiește acea imagine. Încearcă să încarci imaginea ta în altă parte.",
         "selected": "Imaginea a fost selectată pentru următoarea comandă.",
-        "slowDown": "Te rog să încetinești puțin.",
-        "tempSite": "Imaginea obținută a fost mai mare decât limita de încărcare a Discord, așa că a fost încărcată pe un site extern."
-    },
-    "pagination": {
-        "delete": "Șterge",
-        "back": "Înapoi",
-        "forward": "Înainte",
-        "jumpTo": "La ce pagină vrei să sari?",
-        "jump": "Sari",
-        "cantChangePage": "Nu poți schimba pagina la o comandă pe care nu ai executat-o!",
-        "pageNumber": "Număr de pagină"
+        "slowDown": "Te rog să încetinești puțin."
     },
     "sound": {
         "queue": "Coadă",
@@ -801,32 +765,18 @@
         "channel": "Canal",
         "artist": "Artist",
         "noSong": "Nu am găsit acea melodie!",
-        "noResponse": "Nu am putut obține un răspuns de la serverul audio.",
-        "notConnected": "Nu sunt conectat la niciun server audio!",
         "notInVoice": "Nu sunt într-un canal vocal!",
         "noVoiceState": "Mai întâi trebuie să fii într-un canal vocal!",
         "yes": "Da",
-        "unknown": "Necunoscut",
         "title": "Titlu",
         "blank": "(gol)",
-        "serversDown": "Hmm, se pare că toate serverele audio sunt offline. Încearcă din nou mai târziu.",
-        "notVoiceChannel": "Canalul care mi l-ai dat nu este un canal vocal!",
         "noQueue": "Nu e nimic la coadă!",
-        "noManager": "Comenzile sonore încă sunt în curs de pornire!",
-        "node": "Nod",
-        "noConnection": "Ceva ciudat s-a întâmplat cu conexiunea vocală; încearcă să redai melodia din nou.",
         "looping": "Redare în buclă?",
         "error": "Se pare că a apărut o eroare în timpul redării sunetului:",
-        "cantJoin": "Nu mă pot alătura acestui canal vocal! Asigură-te că am permisiunile necesare.",
         "waitingForHost": "Voi aștepta 10 secunde să se întoarcă gazda...",
         "waitingForSomeone": "Voi aștepta 10 secunde să se întoarcă cineva...",
         "nowPlaying": "Acum Joacă"
     },
     "noDatabase": "Această comandă nu este disponibilă pe instanțe esmBot fără o bază de date.",
-    "guildOnly": "Comanda funcționează doar în servere!",
-    "error": "O nu! Am întâlnit o eroare la rularea comenzii. Te rog să raportezi conținutul fișierului atașat la următorul link sau pe serverul de asistență esmBot:",
-    "permissions": {
-        "noEmbedLinks": "Nu am permisiunea `Încorporează link-uri`!",
-        "noAttachFiles": "Nu am permisiunea `Atașează fișiere`!"
-    }
+    "guildOnly": "Comanda funcționează doar în servere!"
 }

@@ -23,7 +23,7 @@ class UncannyCommand extends MediaCommand {
   }
 
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     const [text1, text2] = newArgs.split(/(?<!\\),/).map((elem) => elem.trim());
     const font = this.getOptionString("font");
     const phase = this.getOptionString("phase");

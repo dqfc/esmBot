@@ -12,9 +12,8 @@ const Tqueue = 0x02;
 const Tcancel = 0x04;
 //const Rcancel = 0x05;
 const Twait = 0x06;
-const Rwait = 0x07;
+//const Rwait = 0x07;
 const Rinit = 0x08;
-const Rsent = 0x09;
 const Rclose = 0xff;
 
 interface RequestState {
@@ -23,8 +22,6 @@ interface RequestState {
   id: bigint;
   op: number;
 }
-
-type WaitResponse = { sent: true; data: Buffer } | { sent: false };
 
 const etcTypes = ["noanim", "nocmd", "text", "empty", "frames", "ratelimit", "nomedia", "large", "avis", "small"];
 
@@ -112,14 +109,6 @@ class MediaConnection {
       promise.reject(deserializeError(JSON.parse(msg.subarray(3, msg.length).toString())));
       return;
     }
-    if (op === Rsent) {
-      promise.resolve({ sent: true, data: msg.subarray(3, msg.length) });
-      return;
-    }
-    if (op === Rwait) {
-      promise.resolve({ sent: false });
-      return;
-    }
     promise.resolve();
   }
 
@@ -163,7 +152,7 @@ class MediaConnection {
     return this.do(Tqueue, jobid, Buffer.concat([buf, Buffer.from(str)]));
   }
 
-  wait(jobid: bigint): Promise<WaitResponse> {
+  wait(jobid: bigint): Promise<void> {
     logger.debug(`Waiting for ${jobid} on media server ${this.host}`);
     const buf = Buffer.alloc(8);
     buf.writeBigUint64LE(jobid);
@@ -192,7 +181,7 @@ class MediaConnection {
     const contentType = req.headers.get("content-type");
     let type = contentType ? mimeToExt(contentType) : "unknown";
     if (type === "unknown" && contentType && etcTypes.includes(contentType)) type = contentType;
-    return { buffer: Buffer.from(await req.arrayBuffer()), type, spoiler: req.headers.has("X-Spoiler") };
+    return { buffer: Buffer.from(await req.arrayBuffer()), type };
   }
 
   async getCount() {

@@ -6,8 +6,6 @@ class MusicMusicCommand extends Command {
   }
 
   static directAllowed = false;
-  static userAllowed = false;
-  static slashAllowed = false;
 }
 
 export default MusicMusicCommand;

@@ -1,31 +1,20 @@
 import Command from "#cmd-classes/command.js";
-import { getServers } from "#utils/ipc.js";
+import { getOwner } from "#utils/mentions.js";
 import { getEnv } from "#utils/runtime.js";
 import packageJson from "../../package.json" with { type: "json" };
 
 class InfoCommand extends Command {
   async run() {
-    if (!this.permissions.has("EMBED_LINKS")) {
-      this.success = false;
-      return this.getString("permissions.noEmbedLinks");
-    }
-    const owners = getEnv("OWNER")?.split(",") ?? [];
-    let owner;
-    if (owners.length !== 0) {
-      owner = this.client.users.get(owners[0]);
-      if (!owner) owner = await this.client.rest.users.get(owners[0]);
-    }
-    const servers = await getServers(this.client);
-    await this.acknowledge();
+    const owner = getOwner(this.client);
+    const servers = this.client.cache.servers.size;
     return {
       embeds: [
         {
           color: 0xff0000,
           author: {
             name: "esmBot Info/Credits",
-            iconURL: this.client.user.avatarURL(),
           },
-          description: this.getString("managedBy", { params: { owner: owner?.username ?? "N/A" } }),
+          description: this.getString("managedBy", { params: { owner: owner?.displayName ?? "N/A" } }),
           fields: [
             {
               name: `ℹ️ ${this.getString("commands.responses.info.version")}`,
@@ -37,19 +26,11 @@ class InfoCommand extends Command {
             },
             {
               name: `💬 ${this.getString("commands.responses.info.totalServers")}`,
-              value: servers
-                ? servers.toString()
-                : this.getString("commands.responses.info.processOnly", {
-                    params: { count: this.client.guildShardMap.size.toString() },
-                  }),
-            },
-            {
-              name: `✅ ${this.getString("commands.responses.info.officialServer")}`,
-              value: `[${this.getString("commands.responses.info.clickHere")}](https://esmbot.net/support)`,
+              value: servers.toString(),
             },
             {
               name: `💻 ${this.getString("commands.responses.info.sourceCode")}`,
-              value: `[${this.getString("commands.responses.info.clickHere")}](https://github.com/esmBot/esmBot)`,
+              value: `[${this.getString("commands.responses.info.clickHere")}](https://github.com/dqfc/esmBot)`,
             },
             {
               name: `🌐 ${this.getString("commands.responses.info.translate")}`,

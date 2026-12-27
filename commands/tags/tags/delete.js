@@ -1,24 +1,17 @@
 import Command from "#cmd-classes/command.js";
-import { getEnv } from "#utils/runtime.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 
 class TagsDeleteCommand extends Command {
   async run() {
     if (!this.database) return this.getString("noDatabase");
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
-    const tagName = this.args[0] ?? this.getOptionString("name");
+    if (!this.server) return this.getString("guildOnly");
+    const tagName = this.getOptionString("name") ?? this.args[0];
     if (!tagName) return this.getString("commands.responses.tags.deleteName");
-    const getResult = await this.database.getTag(this.guild.id, tagName);
+    const getResult = await this.database.getTag(this.server.id, tagName);
     if (!getResult) return this.getString("commands.responses.tags.invalid");
-    const owners = getEnv("OWNER")?.split(",");
-    if (
-      getResult.author !== this.author.id &&
-      !this.memberPermissions.has("MANAGE_MESSAGES") &&
-      !owners?.includes(this.author.id)
-    )
+    if (getResult.author !== this.author.id && !this.isAdmin && !this.isOwner)
       return this.getString("commands.responses.tags.notOwner");
-    await this.database.removeTag(tagName, this.guild.id);
+    await this.database.removeTag(tagName, this.server.id);
     this.success = true;
     return this.getString("commands.responses.tags.deleted", {
       params: {
@@ -40,7 +33,6 @@ class TagsDeleteCommand extends Command {
 
   static description = "Deletes a tag";
   static directAllowed = false;
-  static userAllowed = false;
   static dbRequired = true;
 }
 

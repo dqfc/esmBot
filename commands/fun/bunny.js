@@ -10,11 +10,9 @@ class BunnyCommand extends Command {
         redirect: "manual",
       });
       return `https://files.esmbot.net${data.headers.get("location")}`;
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") {
-        this.success = false;
-        return this.getString("commands.responses.bunny.error");
-      }
+    } catch {
+      this.success = false;
+      return this.getString("commands.responses.bunny.error");
     }
   }
 

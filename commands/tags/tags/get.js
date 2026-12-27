@@ -4,15 +4,14 @@ import Command from "#cmd-classes/command.js";
 class TagsGetCommand extends Command {
   async run() {
     if (!this.database) return this.getString("noDatabase");
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
+    if (!this.server) return this.getString("guildOnly");
     // @ts-expect-error this.constructor allows us to get static properties, but TS interprets it as a pure function
-    const tagName = this.constructor.tag ?? this.args[0] ?? this.getOptionString("name");
+    const tagName = this.constructor.tag ?? this.getOptionString("name") ?? this.args[0];
     if (!tagName) return this.getString("commands.responses.tags.noInput");
-    const getResult = await this.database.getTag(this.guild.id, tagName);
+    const getResult = await this.database.getTag(this.server.id, tagName);
     if (!getResult) return this.getString("commands.responses.tags.invalid");
     this.success = true;
-    if (getResult.content.length > 2000) {
+    if (getResult.content.length > 4000) {
       return {
         embeds: [
           {
@@ -42,7 +41,6 @@ class TagsGetCommand extends Command {
    */
   static tag = null;
   static directAllowed = false;
-  static userAllowed = false;
   static dbRequired = true;
 }
 

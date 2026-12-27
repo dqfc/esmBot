@@ -3,22 +3,16 @@ import Command from "#cmd-classes/command.js";
 
 class EmoteCommand extends Command {
   async run() {
-    let emoji = this.getOptionString("emoji") ?? this.content;
-    if (
-      this.type === "classic" &&
-      this.message?.messageReference?.channelID &&
-      this.message.messageReference.messageID
-    ) {
-      const replyMessage = await this.client.rest.channels
-        .getMessage(this.message.messageReference.channelID, this.message.messageReference.messageID)
-        .catch(() => undefined);
-      if (replyMessage) emoji = `${emoji} ${replyMessage.content}`;
-    }
-    if (!emoji) return this.getString("commands.responses.emote.noInput");
-    const matches = emoji.matchAll(/<(a?):[\w\d_]+:(\d+)>/g);
+    let emoji = this.getOptionString("emoji") ?? this.text;
+    const replied = await this.client.repliedTo(this.message);
+    if (replied) emoji = `${emoji} ${replied.content}`;
+    if (!emoji.trim()) return this.getString("commands.responses.emote.noInput");
     const urls = [];
-    for (const match of matches) {
-      urls.push(`https://cdn.discordapp.com/emojis/${match[2]}.${match[1] === "a" ? "gif" : "png"}`);
+    const custom = [...this.client.cache.emojis.values()];
+    for (const [, name] of emoji.matchAll(/:([\w-]+):/g)) {
+      // The server's own emoji come first, since other servers can have one with the same name.
+      const match = this.server?.emojis.find((e) => e.name === name) ?? custom.find((e) => e.name === name);
+      if (match) urls.push(this.client.fileUrl(match.url));
     }
     const emojiMatches = emoji.match(/\p{RGI_Emoji}/gv);
     if (emojiMatches) {

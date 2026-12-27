@@ -13,7 +13,6 @@
             "bounce": "Tạo hiệu ứng nhún lên nhún xuống cho ảnh",
             "unfreeze": "Ngừng đóng băng chuỗi ảnh",
             "wide": "Dãn ảnh gấp 19 lần chiều rộng của nó",
-            "channel": "Bật/tắt lệnh truyền thống cho kênh (vô cài đặt máy chủ cho lệnh gạch chéo)",
             "raw": "Lấy URL gốc của hình ảnh (hữu ích để lưu GIF từ các trang như Tenor)",
             "magik": "Chèn hiệu ứng kéo giãn ảnh theo nội dung (bóp méo ảnh)",
             "tags": "Các lệnh thẻ chính. Xem trang trợ giúp để biết thêm thông tin: https://esmbot.net/help.html",
@@ -32,21 +31,16 @@
             "avatar": "Lấy ảnh đại diện của một người dùng",
             "banner": "Lấy ảnh banner của một người dùng",
             "base64": "Mã hóa/giải mã chuỗi Base64",
-            "command": "Bật/tắt lệnh truyền thống cho máy chủ (vô cài đặt máy chủ cho lệnh gạch chéo)",
             "count": "Lấy bao nhiêu lần lệnh đã được sử dụng",
             "eval": "Chạy mã JavaScript",
             "exec": "Chạy lệnh shell",
             "help": "Lấy danh sách các lệnh",
             "image": "Tìm kiếm ảnh trên mạng",
             "info": "Lấy thông tin và công nhận của mình",
-            "ping": "Kiểm tra kết nối với các máy chủ của Discord",
             "prefix": "Kiểm tra/thay đổi tiền tố của máy chủ",
             "reload": "Chạy lại lệnh",
             "restart": "Khởi động mình lại",
-            "snowflake": "Chuyển đổi ID snowflake của Discord thành dấu thời gian",
-            "soundreload": "Thử kết nối lại với tất cả các node Lavalink có sẵn",
             "stats": "Lấy thông tin về mình",
-            "sticker": "Lấy ảnh sticker gốc",
             "blur": "Làm mờ hình ảnh",
             "caption": "Chèn chú thích vào ảnh",
             "caption2": "Chèn danh sách thẻ/chú thích phía dưới ảnh",
@@ -84,7 +78,6 @@
             "wall": "Tạo tường từ ảnh",
             "whisper": "Chèn chú thích theo phong cách Whisper vô ảnh",
             "woow": "Phản chiếu phần trên của ảnh xuống phần dưới",
-            "Select Image": "Không tìm thấy mô tả",
             "music": "Xử lý việc phát nhạc",
             "fade": "Làm ảnh mờ dần",
             "hue": "Đổi sắc độ của hình ảnh",
@@ -109,8 +102,7 @@
                 "encode": "Mã hóa chuỗi Base64"
             },
             "eval": {
-                "code": "Mã để chạy",
-                "broadcast": "Thực thi trên tất cả các tiến trình của bot (chỉ sử dụng nếu bạn biết rõ mình đang làm gì!)"
+                "code": "Mã để chạy"
             },
             "snapchat": {
                 "position": "Đặt vị trí của chú thích ở dạng số thập phân (0.0 là trên cùng, 1.0 là dưới cùng, mặc định là 0.565)"
@@ -143,8 +135,7 @@
                 "delete": "Xóa thẻ",
                 "edit": "Chỉnh sửa một thẻ đã có",
                 "owner": "Lấy chủ sở hữu của thẻ",
-                "random": "Lấy một thẻ ngẫu nhiên",
-                "role": "Quản lý quyền của vai trò đối với thẻ"
+                "random": "Lấy một thẻ ngẫu nhiên"
             },
             "music play": {
                 "query": "Truy vấn tìm kiếm của âm thanh hoặc URL"
@@ -219,16 +210,8 @@
             "broadcast": {
                 "message": "Thông điệp để phát"
             },
-            "channel": {
-                "enable": "Bật lệnh truyền thống trong kênh",
-                "disable": "Tắt lệnh truyền thống trong kênh"
-            },
             "channel enable": {
                 "text": "Nội dung dễ giải mã"
-            },
-            "command": {
-                "enable": "Bật một lệnh truyền thống",
-                "disable": "Tắt một lệnh truyền thống"
             },
             "command enable": {
                 "text": "Nội dung để giải mã"
@@ -252,8 +235,7 @@
                 "url": "URL mà bạn muốn kéo dài"
             },
             "reload": {
-                "cmd": "Lệnh để chạy lại",
-                "skipsend": "Bỏ qua việc gửi dữ liệu lệnh ứng dụng mới tới Discord"
+                "cmd": "Lệnh để chạy lại"
             },
             "snowflake": {
                 "id": "ID snowflake"
@@ -560,7 +542,6 @@
             "whisper": "whisper",
             "wide": "dananh",
             "woow": "trenduoi",
-            "Select Image": "Chọn ảnh",
             "music": "nhac",
             "8ball": "quacautientri",
             "bird": "chim",
@@ -581,7 +562,6 @@
             "help": "giup",
             "soundreload": "amluongchaylai",
             "stats": "thongke",
-            "sticker": "sticker",
             "youtube": "youtube",
             "blur": "lammo",
             "bounce": "nhun",
@@ -625,20 +605,14 @@
             "info": {
                 "clickHere": "Nhấn vào đây!",
                 "creditsHeader": "Công nhận:",
-                "officialServer": "Máy chủ chính thức:",
                 "privacyPolicy": "Chính sách bảo mật:",
                 "credits": "Bot bởi **[Essem](https://essem.space)** và **[various contributors](https://github.com/esmBot/esmBot/graphs/contributors)**\nLogo bởi **[MintBurrow](https://twitter.com/MintBurrow)**",
-                "processOnly": "{{count}} (chỉ dành cho quá trình này)",
                 "sourceCode": "Mã nguồn:",
                 "version": "Phiên bản:",
                 "totalServers": "Tổng cộng máy chủ:",
                 "translate": "Dịch:"
             },
-            "nowplaying": {
-                "noTrack": "Đã có sự cố khi lấy bài hát hiện tại."
-            },
             "ping": {
-                "shardLatency": "Độ trễ của Shard: {{latency}}ms",
                 "latency": "Độ trễ: {{latency}}ms",
                 "ping": "Ping?",
                 "pong": "Pong!"
@@ -670,24 +644,16 @@
                 "invalid": "Snowflake không hợp lệ!",
                 "noInput": "Bạn phải cung cấp ID snowflake!"
             },
-            "soundreload": {
-                "connected": "Đã kết nối thành công tới {{length}} node Lavalink.",
-                "botOwnerOnly": "Chỉ có chủ sở hữu bot mới có thể tải lại Lavalink!",
-                "failed": "Mình không thể kết nối tới node nào của Lavalink!"
-            },
             "stats": {
                 "servers": "Server",
-                "totalUsage": "Tổng bộ nhớ đã sử dụng",
                 "version": "Phiên bản",
                 "botUptime": "Phiên chạy của bot",
                 "library": "Thư viện",
                 "nodeVersion": "Phiên bản Node.js",
-                "processOnly": "{{count}} (chỉ dành cho quá trình này)",
                 "processUsage": "Bộ nhớ đang được sử dụng của quá trình",
                 "host": "Điều hành",
                 "connectionUptime": "Phiên kết nối",
                 "header": "Thống kê esmBot",
-                "shard": "Shard",
                 "denoVersion": "Phiên bản Deno",
                 "unknownVersion": "Phiên bản Runtime"
             },
@@ -708,14 +674,7 @@
                 "ownerName": "Bạn phải cung cấp tên của thẻ mà bạn muốn kiểm tra chủ sở hữu!",
                 "ownedBy": "Thẻ này thuộc sở hữu của **{{user}}** (`{{id}}`).",
                 "ownedById": "Mình không thể tìm ra ai là chủ sở hữu của thẻ này, nhưng mình đã lấy được ID của người dùng đó: `{{id}}`",
-                "missingRole": "Không thể gỡ vai trò vì nó chưa từng được thêm!",
-                "noRole": "Hãy chọn vai trò bạn muốn thêm hoặc xóa!",
-                "noRolePerms": "Bạn không có quyền để tạo thẻ!",
-                "noRoles": "Chưa có vai trò nào được cấp quyền quản lý thẻ!",
-                "roleAdded": "Đã thêm vai trò `{{name}}` vào danh sách vai trò được phép.",
-                "roleList": "Vai trò được phép",
-                "roleRemoved": "Đã gỡ vai trò `{{name}}` khỏi danh sách vai trò được phép.",
-                "notOwnerRole": "Bạn phải có quyền “Quản lý Tin nhắn” mới có thể thêm hoặc xóa vai trò thẻ!"
+                "noRolePerms": "Bạn không có quyền để tạo thẻ!"
             },
             "8ball": {
                 "concentrate": "Hãy tâm tư rồi hỏi mình lại",
@@ -740,7 +699,6 @@
                 "yes": "Đúng"
             },
             "host": {
-                "currentHostId": "Người giữ quyền điều khiển kênh thoại hiện tại là người dùng với ID `{{id}}`.",
                 "currentHost": "Người giữ quyền điều khiển kênh thoại hiện tại là **{{member}}**",
                 "notHost": "Chỉ người giữ quyền điều khiển phiên thoại hiện tại mới có thể chọn người giữ mới!",
                 "notMember": "Người dùng đó không có trong máy chủ này!",
@@ -803,8 +761,7 @@
                 "nowShuffling": "Nhạc hiện đang được xáo."
             },
             "stop": {
-                "notHost": "Chỉ người chủ phiên kênh thoại hiện tại mới có thể dừng nhạc!",
-                "ended": "Phiên kênh thoại hiện tại đã kết thúc."
+                "notHost": "Chỉ người chủ phiên kênh thoại hiện tại mới có thể dừng nhạc!"
             },
             "youtube": {
                 "noInput": "Bạn phải cung cấp cái gì đó để mình tìm chứ!",
@@ -814,7 +771,6 @@
                 "landed": "Xúc xắc ra số {{number}}."
             },
             "emote": {
-                "noInput": "Mình không thể tìm thấy emoji trong tin nhắn ấy!",
                 "invalidEmoji": "Bạn phải cung cấp một emoji hợp lệ để lấy ảnh!"
             },
             "bird": {
@@ -867,12 +823,6 @@
             "restart": {
                 "restarting": "esmBot đang khởi động lại.",
                 "owner": "Chỉ có chủ sở hữu bot mới có thể khởi động mình lại!"
-            },
-            "sticker": {
-                "apng": "Sticker này là định dạng APNG, tuy nhiên, vì Discord không cho phép hiển thị APNG ngoài sticker, bạn sẽ phải lưu nó hoặc mở trong trình duyệt để xem.",
-                "lottie": "Mình không thể hiển thị sticker này vì nó sử dụng định dạng hoạt hình Lottie. Tuy nhiên, mình có thể cung cấp cho bạn liên kết JSON gốc của nó:",
-                "noInput": "Bạn cần phải cung cấp sticker chứ!",
-                "unknown": "Mình không thể nhận diện được định dạng sticker đó!"
             },
             "toggle": {
                 "notHost": "Chỉ người chủ phiên âm thanh hiện tại mới có thể tạm dừng/phát nhạc!",
@@ -982,7 +932,6 @@
             "ephemeral": "tamthoi",
             "image": "anh",
             "link": "link",
-            "spoiler": "tietlo",
             "text": "noidung",
             "togif": "sanggif",
             "media": "media"
@@ -993,8 +942,6 @@
         "flags": {
             "image": "Ảnh/GIF đính kèm",
             "link": "URL của ảnh/GIF",
-            "ephemeral": "Thử gửi kết quả dưới dạng phản hồi tạm thời",
-            "spoiler": "Thử gửi kết quả dưới dạng tiết lộ",
             "text": "Chữ mà sẽ được chèn lên ảnh",
             "togif": "Bắt kết quả là GIF",
             "media": "Một tệp media đính kèm"
@@ -1003,7 +950,6 @@
         "frames": "Tấm GIF này có quá nhiều khung hình (hơn 1000)!",
         "large": "Tệp đó quá lớn (>=40MB)! Hãy gửi tệp bé hơn.",
         "noanim": "Tấm đó không phải định dạng hoạt ảnh (GIF hoặc WEBP)!",
-        "noTempServer": "Kích thước của tệp tạo ra lớn hơn giới hạn tải lên của Discord, vì vậy mình không thể tải nó lên.",
         "noImage": "Bạn phải cung cấp ảnh/GIF!",
         "noResult": "Mình không thể nhận được phản hồi từ server media. Vui lòng thử lại.",
         "noServers": "Có vẻ là mình không thể liên lạc với các server media, chắc có thể là chúng đang gặp sự cố hoặc đang khởi động lại. Vui lòng chờ một chút nhé.",
@@ -1013,55 +959,33 @@
         "timeout": "Yêu cầu để tải ảnh đã hết hạn. Vui lòng thử lại, hay tải ảnh của bạn ở chỗ khác, hoặc là sử dụng ảnh khác.",
         "selected": "Tấm ảnh này đã được chọn cho lệnh tiếp theo của bạn.",
         "slowDown": "Xin hãy từ từ thôi.",
-        "tempSite": "Tệp được tạo ra quá lớn so với giới hạn tải lên của Discord, vì vậy nó đã được tải lên một trang web bên ngoài.",
         "tooLong": "Hình ảnh mất quá nhiều thời gian để xử lý (>=10 phút), nên tác vụ đã bị hủy. Hãy thử sử dụng hình ảnh bé hơn.",
-        "tip": "(Mẹo: hãy thử nhấp chuột phải/nhấn giữ vào tin nhắn, chọn Ứng dụng -> {{name}} -> Chọn hình ảnh, rồi thử lại.)",
         "tryAgain": "Không thể hoàn tất tác vụ này vì máy chủ mà đang chạy nó đã đột nhiên ngừng hoạt động. Hãy thử chạy lại lệnh nhé.",
         "unknown": "Tệp xuất ra không ở định dạng mà mình có thể nhận diện được. Vui lòng thử lại."
     },
     "managedBy": "Phiên này được quản lý bởi **{{owner}}}**",
     "pagination": {
-        "back": "Về",
-        "delete": "Xóa",
-        "forward": "Tiếp",
-        "jump": "Nhảy",
-        "jumpTo": "Bạn muốn nhảy đến trang mấy?",
-        "page": "Trang {{page}} trên tổng số {{amount}} trang",
-        "pageNumber": "Trang số",
-        "cantChangePage": "Bạn không thể chuyển trang của một lệnh mà bạn không chạy!"
-    },
-    "permissions": {
-        "noAttachFiles": "Mình không có quyền `Đính kèm tệp`!",
-        "noEmbedLinks": "Mình không có quyền `Nhúng liên kết`!"
+        "page": "Trang {{page}} trên tổng số {{amount}} trang"
     },
     "sound": {
         "artist": "Sáng tác",
         "blank": "(trống)",
-        "cantJoin": "Mình không thể tham gia kênh thoại này! Hãy chắc chắn rằng mình đã có quyền thích hợp.",
         "endedInChannel": "Phiên thoại trong `{{channel}}` đã kết thúc.",
         "notPlaying": "Mình chưa có phát gì hết!",
-        "notVoiceChannel": "Kênh mà mình được bảo vô không phải là kênh thoại!",
         "queue": "Danh sách chờ",
         "title": "Tiêu đề",
-        "unknown": "Không rõ",
         "waitingForHost": "Đang chờ 10 giây để người điều hành quay trở lại...",
         "newHost": "{{member}} là người chủ kênh thoại mới.",
-        "serversDown": "Hmmm, có vẻ là các server âm thanh đã sập hoặc bảo trì. Thử lại sau nhé.",
         "addedToQueue": "{{type}} của `{{name}}` đã được thêm vào hàng chờ!",
-        "notConnected": "Mình không được kết nối tới server âm thanh nào hết!",
         "yes": "Có",
         "waitingForSomeone": "Đang chờ 10 giây để ai đó quay trở lại...",
         "channel": "Kênh",
         "notInVoice": "Mình không có ở trong kênh thoại nào hết!",
-        "noConnection": "Đã có điều gì đó kỳ lạ đã xảy ra với kết nối âm thanh, hãy thử phát lại bài hát của bạn.",
-        "noManager": "Các lệnh âm thanh vẫn đang được thiết lập!",
         "noQueue": "Không có gì trong danh sách chờ hết!",
-        "noResponse": "Mình nhận được phản hồi từ server âm thanh.",
         "noSong": "Mình không thể tìm thấy bài đó!",
         "error": "Có vẻ như đã có lỗi trong quá trình phát âm thanh:",
         "looping": "Đang lặp?",
         "no": "Không",
-        "node": "Node",
         "noVoiceState": "Bạn phải ở trong một kênh thoại trước!",
         "nowPlaying": "Đang phát"
     },
@@ -1069,7 +993,5 @@
     "noDatabase": "Lệnh này không khả dụng trên các phiên bản không trạng thái (stateless) của esmBot.",
     "timeFormat": "{{days}} ngày, {{hours}} giờ, {{minutes}} phút, {{seconds}} giây",
     "errorCaps": "LỖI",
-    "guildOnly": "Lệnh này chỉ sử dụng được trong server!",
-    "error": "Chết rồi! Mình đã gặp phải lỗi khi thực thi lệnh này. Xin bạn hãy báo cáo nội dung của tệp đính kèm vô liên kết dưới đây hoặc trên server hỗ trợ của esmBot:",
-    "support": "Tham gia esmBot Support"
+    "guildOnly": "Lệnh này chỉ sử dụng được trong server!"
 }

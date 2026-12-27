@@ -1,94 +1,39 @@
-import type { AnyChannel, Client, Guild, Member, Role, User } from "oceanic.js";
-import { safeBigInt } from "./sanitize.ts";
+import type BroClient from "../bro/client.ts";
+import type { Server, User } from "../bro/types.ts";
+import { getEnv } from "./runtime.ts";
 
-const mentionRegex = /^<?[@#]?[&!]?(\d+)>?$/;
-
-interface MentionToObjectParams {
-  guild?: Guild | null;
-  server?: boolean;
-  rest?: boolean;
+/** Finds someone by @username, user ID or name. Only looks at the people in `server` if it's given. */
+export function findUser(client: BroClient, query: string, server?: Server | null): User | undefined {
+  const wanted = query.trim().replace(/^@/, "").toLowerCase();
+  if (!wanted) return;
+  const { users } = client.cache;
+  const byId = users.get(query.trim());
+  if (byId) return byId;
+  const people = server ? server.members.map((m) => users.get(m.userId)).filter((u) => !!u) : [...users.values()];
+  return (
+    people.find((u) => u.username === wanted) ??
+    people.find((u) => u.displayName.toLowerCase() === wanted) ??
+    people.find((u) => u.username.startsWith(wanted) || u.displayName.toLowerCase().startsWith(wanted)) ??
+    client.cache.userByName(wanted)
+  );
 }
 
-type MentionTypes = "user" | "role" | "channel";
-
-export async function mentionToObject(
-  client: Client,
-  mention: string,
-  type: "user",
-  options: MentionToObjectParams,
-): Promise<User | Member>;
-export async function mentionToObject(
-  client: Client,
-  mention: string,
-  type: "role",
-  options: MentionToObjectParams,
-): Promise<Role>;
-export async function mentionToObject(
-  client: Client,
-  mention: string,
-  type: "channel",
-  options: MentionToObjectParams,
-): Promise<AnyChannel>;
-export async function mentionToObject(
-  client: Client,
-  mention: string,
-  type: MentionTypes,
-  options: MentionToObjectParams,
-) {
-  let obj;
-  if (validID(mention)) {
-    if (type === "user") {
-      obj = await getUser(client, options.guild, mention, options.server, options.rest);
-    } else if (type === "role") {
-      obj = await getRole(client, options.guild!, mention);
-    } else if (type === "channel") {
-      obj = await getChannel(client, mention);
-    }
-  } else if (mentionRegex.test(mention)) {
-    const id = mention.match(mentionRegex)?.[1];
-    if (id && validID(id)) {
-      if (type === "user") {
-        obj = await getUser(client, options.guild, id, options.server, options.rest);
-      } else if (type === "role") {
-        obj = await getRole(client, options.guild!, id);
-      } else if (type === "channel") {
-        obj = await getChannel(client, id);
-      }
-    }
-  }
-  return obj;
+/** The people in the OWNER setting, as they're written there: user IDs, or usernames with an @. */
+function ownerList() {
+  return (getEnv("OWNER") ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter((v) => !!v);
 }
 
-function validID(id: string) {
-  return safeBigInt(id) > 21154535154122752n;
+/** Whether someone runs this bot. */
+export function isOwner(user: User) {
+  return ownerList().some((v) => v === user.id || v.toLowerCase() === `@${user.username}`);
 }
 
-async function getChannel(client: Client, id: string) {
-  let channel = client.getChannel(id);
-  if (!channel) channel = await client.rest.channels.get(id);
-  return channel;
-}
-
-async function getRole(client: Client, guild: Guild, id: string) {
-  let role = guild?.roles.get(id);
-  if (!role && guild) role = await client.rest.guilds.getRole(guild.id, id);
-  return role;
-}
-
-export async function getUser(
-  client: Client,
-  guild: Guild | null | undefined,
-  id: string,
-  member = false,
-  rest = false,
-): Promise<Member | User> {
-  let user;
-  if (member && guild) {
-    if (!rest) user = guild.members.get(id);
-    if (!user) user = await client.rest.guilds.getMember(guild.id, id);
-  } else {
-    if (!rest) user = client.users.get(id);
-    if (!user) user = await client.rest.users.get(id);
-  }
-  return user;
+/** The person to show as running this bot. */
+export function getOwner(client: BroClient): User | undefined {
+  const [first] = ownerList();
+  if (!first) return;
+  return first.startsWith("@") ? client.cache.userByName(first.slice(1)) : client.cache.users.get(first);
 }

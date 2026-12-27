@@ -1,26 +1,16 @@
+import { writeDate } from "#bro/convert.js";
 import Command from "#cmd-classes/command.js";
-import { safeBigInt } from "#utils/sanitize.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 
 class SnowflakeCommand extends Command {
   async run() {
     this.success = false;
-    if (!this.args[0]) return this.getString("commands.responses.snowflake.noInput");
-    if (!this.args[0].match(/^<?[@#]?[&!]?\d+>?$/) || Number.parseInt(this.args[0]) < 21154535154122752n)
-      return this.getString("commands.responses.snowflake.invalid");
-    const baseId = safeBigInt(
-      this.args[0]
-        .replaceAll("@", "")
-        .replaceAll("#", "")
-        .replaceAll("!", "")
-        .replaceAll("&", "")
-        .replaceAll("<", "")
-        .replaceAll(">", ""),
-    );
-    if (baseId === -1) throw this.getString("commands.responses.snowflake.invalid");
-    const id = (baseId / 4194304n + 1420070400000n) / 1000n;
+    const input = this.getOptionString("id") ?? this.args[0];
+    if (!input) return this.getString("commands.responses.snowflake.noInput");
+    const digits = input.match(/^<?[@#]?[&!]?(\d{1,20})>?$/)?.[1];
+    if (!digits || BigInt(digits) < 21154535154122752n) return this.getString("commands.responses.snowflake.invalid");
     this.success = true;
-    return `<t:${id}:F>`;
+    return writeDate(Number(BigInt(digits) / 4194304n + 1420070400000n));
   }
 
   static description = "Converts a Discord snowflake id into a timestamp";
@@ -34,7 +24,6 @@ class SnowflakeCommand extends Command {
       classic: true,
     },
   ];
-  static slashAllowed = false;
 }
 
 export default SnowflakeCommand;

@@ -4,23 +4,22 @@ import { getEnv } from "#utils/runtime.js";
 
 class PrefixCommand extends Command {
   async run() {
-    if (!this.guild)
+    if (!this.server)
       return this.getString("commands.responses.prefix.current", {
         params: {
           prefix: getEnv("PREFIX") ?? "&",
         },
       });
-    const guild = await this.database?.getGuild(this.guild.id);
+    const guild = await this.database?.getGuild(this.server.id);
     if (this.args.length !== 0) {
       if (!this.database) {
         return this.getString("commands.responses.prefix.stateless");
       }
-      const owners = getEnv("OWNER")?.split(",") ?? [];
-      if (!this.memberPermissions.has("ADMINISTRATOR") && !owners.includes(this.author.id)) {
+      if (!this.isAdmin && !this.isOwner) {
         this.success = false;
         return this.getString("commands.responses.prefix.adminOnly");
       }
-      await this.database.setPrefix(this.args[0], this.guild.id);
+      await this.database.setPrefix(this.args[0], this.server.id);
       return this.getString("commands.responses.prefix.changed", {
         params: {
           prefix: this.args[0],
@@ -45,7 +44,6 @@ class PrefixCommand extends Command {
       classic: true,
     },
   ];
-  static slashAllowed = false;
 }
 
 export default PrefixCommand;

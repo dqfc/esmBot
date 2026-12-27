@@ -2,7 +2,6 @@ import { Buffer } from "node:buffer";
 import EventEmitter from "node:events";
 import { createServer } from "node:http";
 import process from "node:process";
-import { DiscordHTTPError, DiscordRESTError, type RawMessage } from "oceanic.js";
 import { serializeError } from "serialize-error";
 import type WSocket from "ws";
 import { WebSocketServer, type ErrorEvent } from "ws";
@@ -10,7 +9,6 @@ import logger from "#utils/logger.js";
 import { media } from "#utils/mediaLib.js";
 import run from "#utils/mediaRunner.js";
 import { getEnv } from "#utils/runtime.js";
-import { cleanAlt, cleanFilename } from "#utils/sanitize.js";
 import type { JobOutput, MediaFormats, MediaParams } from "#utils/types.js";
 
 const formats = media.init();
@@ -25,7 +23,6 @@ const Rcancel = 0x05;
 const Twait = 0x06;
 const Rwait = 0x07;
 const Rinit = 0x08;
-const Rsent = 0x09;
 const Rclose = 0xff;
 
 const log = (msg: string, jobNum?: number) => {
@@ -48,7 +45,6 @@ interface Job {
   error?: Error;
   data?: Buffer;
   ext?: string;
-  spoiler?: boolean;
 }
 
 interface MiniJob {
@@ -88,10 +84,6 @@ const jobs = new JobCache<bigint, Job>();
 // Should look like ID : { msg: "request", num: <job number> }
 
 const PASS = getEnv("PASS");
-
-// Used for direct media uploads
-const clientID = getEnv("CLIENT_ID");
-const discordBaseURL = getEnv("REST_PROXY") || "https://discord.com/api/v10";
 
 function errToBuf(err: unknown) {
   const serialized = serializeError(err);
@@ -185,7 +177,6 @@ wss.on("connection", (ws, request) => {
       log(
         `Got WS request for job ${JSON.stringify(parsed, (k, v) => {
           if (k === "inputs" && v && v.length > 1) return [v[0], "..."];
-          if (k === "token") return null;
           return v;
         })} with id ${id}`,
         job.num,
@@ -279,7 +270,6 @@ httpServer.on("request", (req, res) => {
     }
     if (contentType) res.setHeader("Content-Type", contentType);
     else res.setHeader("Content-Type", job.ext ?? "application/octet-stream");
-    if (job.spoiler) res.setHeader("X-Spoiler", "true");
     jobs.delete(id);
     return res.end(job.data);
   }
@@ -370,15 +360,11 @@ function sigHandler(signal: NodeJS.Signals) {
 process.on("SIGINT", (s) => sigHandler(s));
 process.on("SIGTERM", (s) => sigHandler(s));
 
-const allowedExtensions = ["gif", "png", "jpeg", "jpg", "webp", "avif"];
-const defaultFileSize = 20971520;
-
-async function finishJob(data: JobOutput, job: MiniJob, object: MediaParams, ws: WSocket) {
+async function finishJob(data: JobOutput, job: MiniJob, ws: WSocket) {
   log(`Sending result of job ${job.id}`, job.num);
   const jobObject = jobs.get(job.id)!;
   jobObject.data = data.buffer;
   jobObject.ext = data.type;
-  jobObject.spoiler = data.spoiler;
   let tag: Buffer;
   if (!jobObject.tag) {
     tag = await waitForVerify(jobObject.verifyEvent);
@@ -392,62 +378,7 @@ async function finishJob(data: JobOutput, job: MiniJob, object: MediaParams, ws:
 
   jobs.set(job.id, jobObject);
   jobs.markFinished(job.id);
-  let r: RawMessage | undefined;
-  const fileSize = object.filesize && object.filesize > 0 ? object.filesize : defaultFileSize;
-  if (clientID && object.token && allowedExtensions.includes(jobObject.ext) && jobObject.data.length <= fileSize) {
-    const form = new FormData();
-    const filename = `${jobObject.spoiler || object.spoiler ? "SPOILER_" : ""}${(object.filename && cleanFilename(object.filename)) || object.cmd}.${jobObject.ext}`;
-    form.set("files[0]", new Blob([jobObject.data]), filename);
-    const alt = object.alt && cleanAlt(object.alt);
-    if (alt)
-      form.set(
-        "payload_json",
-        JSON.stringify({
-          attachments: [
-            {
-              id: 0,
-              description: alt,
-            },
-          ],
-        }),
-      );
-    try {
-      const res = await fetch(`${discordBaseURL}/webhooks/${clientID}/${object.token}`, {
-        method: "POST",
-        signal: AbortSignal.timeout(Number(getEnv("REST_TIMEOUT_MS")) || 15000),
-        body: form,
-      });
-      if (!res.ok) {
-        let resObj: string | object;
-        try {
-          resObj = (await res.json()) as Record<string, unknown>;
-        } catch {
-          try {
-            resObj = await res.text();
-          } catch {
-            throw new Error(`Request failed with response ${res.status}`);
-          }
-        }
-        throw new (typeof resObj === "string" ? DiscordHTTPError : DiscordRESTError)(res, resObj, "POST");
-      }
-      r = (await res.json()) as RawMessage;
-    } catch (e) {
-      error(
-        `Error while sending job ${job.id}, will attempt to send back to the bot: ${e instanceof Error && e.cause ? e.cause : e}`,
-        job.num,
-      );
-    }
-  }
-
-  let response: Buffer;
-  if (r) {
-    jobs.delete(job.id);
-    const attachment = r.attachments[0];
-    response = Buffer.concat([Buffer.from([Rsent]), tag, Buffer.from(JSON.stringify(attachment ?? {}))]);
-  } else {
-    response = Buffer.concat([Buffer.from([Rwait]), tag]);
-  }
-  ws.send(response);
+  ws.send(Buffer.concat([Buffer.from([Rwait]), tag]));
 }
 
 /**
@@ -456,5 +387,5 @@ async function finishJob(data: JobOutput, job: MiniJob, object: MediaParams, ws:
 async function runJob(job: MiniJob, ws: WSocket): Promise<void> {
   log(`Job ${job.id} started`, job.num);
   const data = await run(job.msg);
-  await finishJob(data, job, job.msg, ws);
+  await finishJob(data, job, ws);
 }

@@ -4,17 +4,15 @@ import MusicCommand from "#cmd-classes/musicCommand.js";
 class MusicVolumeCommand extends MusicCommand {
   async run() {
     this.success = false;
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.member?.voiceState) return this.getString("sound.noVoiceState");
-    if (!this.guild.voiceStates.get(this.client.user.id)?.channelID) return this.getString("sound.notInVoice");
-    if (!this.connection) return this.getString("sound.noConnection");
-    if (this.connection.host !== this.author.id && !this.memberPermissions.has("MANAGE_CHANNELS"))
-      return "Only the current voice session host can change the volume!";
-    const vol = this.getOptionInteger("level", true) ?? Number.parseInt(this.args[0]);
-    if (Number.isNaN(vol) || vol > 100 || vol < 0) return "You can only set the volume between 0 and 100!";
-    await this.connection.player.setGlobalVolume(vol);
+    if (!this.server) return this.getString("guildOnly");
+    if (!this.inVoice) return this.getString("sound.noVoiceState");
+    if (!this.connection) return this.getString("sound.notInVoice");
+    if (!this.isHost && !this.isAdmin) return this.getString("commands.responses.volume.notHost");
+    const vol = this.getOptionInteger("level");
+    if (vol === undefined) return this.getString("commands.responses.volume.noInput");
+    this.connection.player.setVolume(vol);
     this.success = true;
-    return `🔊 The volume has been changed to \`${vol}\`.`;
+    return `🔊 ${this.getString("commands.responses.volume.changed", { params: { volume: vol.toString() } })}`;
   }
 
   /** @type {CommandFlag[]} */

@@ -1,8 +1,8 @@
-import type { ServerResponse } from "node:http";
-import type { ApplicationCommandOptions, Client, CombinedApplicationCommandOption, Constants } from "oceanic.js";
 import type Command from "#cmd-classes/command.js";
+import type BroClient from "../bro/client.ts";
 import type { DatabasePlugin } from "../database.ts";
 
+/** The ID columns were made for Discord servers, channels and users. They hold Bro app IDs now. */
 export interface DBGuild {
   guild_id: string;
   prefix: string;
@@ -24,39 +24,47 @@ export interface Count {
 
 export interface CommandsConfig {
   types: {
+    /** Commands with the server's prefix or a mention, and plain ones in DMs */
     classic: boolean;
+    /** Commands that start with a slash */
     application: boolean;
   };
   blacklist: string[];
+  /** The commands Bro app suggests while people type. It takes up to 50. */
+  suggested: string[];
 }
 
 export type ExtCommand = {
   baseCommand: boolean;
   category: string;
   params: Param[];
-  type: Constants.ApplicationCommandTypes;
 } & typeof Command;
 
-export type CommandType = "classic" | "application";
 export type CommandFlagType =
   | "string"
   | "integer"
+  | "number"
   | "boolean"
   | "user"
-  | "channel"
   | "role"
-  | "mentionable"
-  | "number"
-  | "attachment";
+  | "channel"
+  | "attachment"
+  | "subcommand";
 
-export type ExtendedCommandOptions = {
+export interface CommandFlag {
+  name: string;
+  type: CommandFlagType;
+  description: string;
+  required?: boolean;
+  /** Can be written without its name, straight after the command. Doesn't apply to booleans. */
   classic?: boolean;
-} & ApplicationCommandOptions;
-
-export type CommandFlag = {
-  type: Constants.ApplicationCommandOptionTypes | CommandFlagType;
-  classic?: boolean;
-} & Omit<CombinedApplicationCommandOption, "type">;
+  choices?: { name: string; value: string }[];
+  minValue?: number;
+  maxValue?: number;
+  maxLength?: number;
+  /** What a subcommand takes. */
+  options?: CommandFlag[];
+}
 
 export type Param =
   | {
@@ -76,23 +84,17 @@ export interface MediaParams {
   };
   id: string;
   inputs: MediaMeta[];
-  spoiler?: boolean;
-  token?: string;
-  filesize?: number;
-  filename?: string;
-  alt?: string;
 }
 
 export interface MediaMeta {
   path: string;
-  spoiler: boolean;
-  result?: boolean;
+  /** Set if it came from a link in the text of the command itself. This is that link, as it was written. */
+  fromText?: string;
 }
 
 export interface JobOutput {
   buffer: Buffer;
   type: string;
-  spoiler: boolean;
 }
 
 export interface MediaFormats {
@@ -120,9 +122,8 @@ export interface SearXNGResults {
 }
 
 export interface EventParams {
-  client: Client;
+  client: BroClient;
   database: DatabasePlugin | undefined;
-  res?: ServerResponse;
 }
 
 export function isError(error: unknown): error is NodeJS.ErrnoException {

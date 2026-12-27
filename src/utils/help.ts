@@ -1,5 +1,4 @@
 import { promises } from "node:fs";
-import commandConfig from "#config/commands.json" with { type: "json" };
 import { commands } from "./collections.ts";
 import { getEnv } from "./runtime.ts";
 import type { Param } from "./types.ts";
@@ -36,7 +35,6 @@ export function generateList() {
   categories = categoryTemplate;
   for (const [command, cmd] of commands) {
     if (!cmd) throw Error(`Command info missing for ${command}`);
-    if (!cmd.slashAllowed && !commandConfig.types.classic) continue;
     if (cmd.baseCommand) continue;
     if (!categories[cmd.category]) categories[cmd.category] = [];
     if (command !== "music") generateEntries(command, cmd.params, cmd.description, cmd.category);
@@ -53,7 +51,7 @@ title: "esmBot Command List"
 
 This page was last generated on \`${new Date().toString()}\`.
 
-\`[]\` means an argument is required, \`{}\` means an argument is optional.
+\`<>\` means an argument is required, \`[]\` means an argument is optional.
 
 **Want to help support esmBot's development? Consider leaving a tip on Ko-fi!** https://ko-fi.com/TheEssem
 `;
@@ -80,7 +78,7 @@ This page was last generated on \`${new Date().toString()}\`.
       if (command.startsWith(">")) {
         template += `${command}\n`;
       } else {
-        template += `+ ${command}\n`;
+        template += `+ ${command.replaceAll("<", "\\<")}\n`;
       }
     }
   }

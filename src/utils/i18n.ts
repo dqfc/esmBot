@@ -35,19 +35,3 @@ export function getString(key: string, params?: GetStringParams): string | undef
 
   return string;
 }
-
-export function getAllLocalizations(key: string) {
-  const obj: { [key: string]: string } = {};
-  const splitKey = key.split(".");
-  for (const [locale, data] of locales.entries()) {
-    let str: string | undefined;
-    try {
-      str = splitKey.reduce((prev, cur) => prev[cur], data);
-    } catch {
-      /* empty */
-    }
-    if (!str) continue;
-    obj[locale] = str;
-  }
-  return obj;
-}

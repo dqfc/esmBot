@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class SpeedCommand extends MediaCommand {
   paramsFunc() {
-    const speed = this.getOptionNumber("multiplier", true) ?? Number.parseFloat(this.args[0]);
+    const speed = this.getOptionNumber("multiplier") ?? Number.parseFloat(this.args[0]);
     return {
       speed: Number.isNaN(speed) || speed < 1 ? 2 : speed,
     };

@@ -6,7 +6,7 @@ import mediaDetect from "#utils/mediadetect.js";
 class RawCommand extends Command {
   async run() {
     await this.acknowledge();
-    const mediaArr = await mediaDetect(this.client, this.permissions, this.message, this.interaction);
+    const mediaArr = await mediaDetect(this.client, this.message, this.getOptionString("link"));
     if (mediaArr.length === 0) {
       this.success = false;
       return this.getString("commands.responses.raw.noInput");

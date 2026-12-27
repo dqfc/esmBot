@@ -1,23 +1,17 @@
-import debug from "./debug.ts";
-import error from "./error.ts";
-import guildCreate from "./guildCreate.ts";
-import guildDelete from "./guildDelete.ts";
-import interactionCreate from "./interactionCreate.ts";
+import authFailed from "./authFailed.ts";
 import messageCreate from "./messageCreate.ts";
 import ready from "./ready.ts";
-import voiceChannelLeave from "./voiceChannelLeave.ts";
-import voiceChannelSwitch from "./voiceChannelSwitch.ts";
-import warn from "./warn.ts";
+import reconnecting from "./reconnecting.ts";
+import serverJoin from "./serverJoin.ts";
+import serverLeave from "./serverLeave.ts";
+import voiceLeave from "./voiceLeave.ts";
 
 export default {
-  debug,
-  error,
-  guildCreate,
-  guildDelete,
-  interactionCreate,
-  messageCreate,
+  auth_failed: authFailed,
+  message: messageCreate,
   ready,
-  voiceChannelLeave,
-  voiceChannelSwitch,
-  warn,
+  reconnecting,
+  server_join: serverJoin,
+  server_leave: serverLeave,
+  voice_leave: voiceLeave,
 };

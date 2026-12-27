@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class JumbleCommand extends MediaCommand {
   paramsFunc() {
-    const groupsize = this.getOptionInteger("groupsize", true) ?? Number.parseInt(this.args[0]);
+    const groupsize = this.getOptionInteger("groupsize") ?? Number.parseInt(this.args[0]);
     return {
       groupsize: Number.isNaN(groupsize) ? 1 : Math.max(1, Math.min(groupsize, 30)),
     };

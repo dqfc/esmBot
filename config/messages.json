@@ -1,12 +1,5 @@
 {
-  "emotes": [
-    "<a:processing:818243325891051581>",
-    "<a:glxgears:802272302082293770>",
-    "<a:spunchbob:834829415661568000>",
-    "<a:processing:834861794794536990>",
-    "<a:processing:834861794802532432>",
-    "<a:processing:842228627223740419>"
-  ],
+  "emotes": ["⚙️"],
   "messages": [
     "with your sanity",
     "h",
@@ -16,7 +9,7 @@
     "with a bootleg plug-and-play",
     "FL Studio",
     "Fake Download Button Simulator",
-    "quick i need playing lines for my discord bot",
+    "quick i need playing lines for my bot",
     "a game",
     "anime",
     "absolutely nothing",
@@ -77,7 +70,7 @@
     "Metal Gear Solid 4",
     "iPod Music",
     "Liquid Sun",
-    "with your Discord server",
+    "with your server",
     "Scatman's World",
     "with a stone, Luigi.",
     "with a broken god",

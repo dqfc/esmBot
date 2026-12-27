@@ -1,37 +1,23 @@
 import Command from "#cmd-classes/command.js";
-import { mentionToObject } from "#utils/mentions.js";
-import { getEnv } from "#utils/runtime.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 
 class TagsRoleAddCommand extends Command {
   async run() {
     this.success = false;
     if (!this.database) return this.getString("noDatabase");
-    if (!this.guild) return this.getString("guildOnly");
-    const owners = getEnv("OWNER")?.split(",");
-    if (!this.memberPermissions.has("MANAGE_MESSAGES") && !owners?.includes(this.author.id))
-      return this.getString("commands.responses.tags.notOwnerRole");
+    if (!this.server) return this.getString("guildOnly");
+    if (!this.isAdmin && !this.isOwner) return this.getString("commands.responses.tags.notOwnerRole");
 
-    let role = this.type === "classic" ? this.args.slice(2)[0] : this.getOptionRole("role");
-    if (typeof role === "string") {
-      if (role === "@everyone" || role === "everyone") {
-        role = this.guild.id;
-      }
-      role = await mentionToObject(this.client, role, "role", {
-        guild: this.guild,
-      });
-    }
-
-    if (!role) return this.getString("commands.responses.tags.noRole");
-    const guild = await this.database.getGuild(this.guild.id);
-    if (guild.tag_roles.includes(role.id)) return this.getString("commands.responses.tags.existingRole");
-    await this.database.addTagRole(this.guild.id, role.id);
+    // Bro app has no roles of its own to pick from, and owners and admins can always add tags.
+    const role = this.getOptionString("role", true)?.replace(/^@/, "").toLowerCase();
+    if (!role || !["everyone", "member", "members"].includes(role))
+      return this.getString("commands.responses.tags.noRole");
+    const { id } = this.server;
+    const { tag_roles } = await this.database.getGuild(id);
+    if (tag_roles.includes(id)) return this.getString("commands.responses.tags.existingRole");
+    await this.database.addTagRole(id, id);
     this.success = true;
-    return this.getString("commands.responses.tags.roleAdded", {
-      params: {
-        name: role.name,
-      },
-    });
+    return this.getString("commands.responses.tags.roleAdded", { params: { name: "everyone" } });
   }
 
   /** @type {CommandFlag[]} */
@@ -39,7 +25,7 @@ class TagsRoleAddCommand extends Command {
     {
       name: "role",
       type: "role",
-      description: "The role to add",
+      description: "Has to be everyone, since admins can always add tags",
       required: true,
       classic: true,
     },
@@ -47,7 +33,6 @@ class TagsRoleAddCommand extends Command {
 
   static description = "Allow a role to manage tags";
   static directAllowed = false;
-  static userAllowed = false;
   static dbRequired = true;
 }
 

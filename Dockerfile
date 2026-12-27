@@ -8,7 +8,9 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN npm install -g corepack@latest --force && corepack enable
 RUN apk add --no-cache msttcorefonts-installer freetype fontconfig \
-		vips vips-cpp grep libltdl icu-libs zxing-cpp
+		vips vips-cpp grep libltdl icu-libs zxing-cpp ffmpeg python3 py3-pip
+# YouTube changes often, so this has to be newer than what Alpine has
+RUN pip install --no-cache-dir --break-system-packages "yt-dlp[default]"
 RUN update-ms-fonts && fc-cache -fv
 RUN mkdir /built
 WORKDIR /app
