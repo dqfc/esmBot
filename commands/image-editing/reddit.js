@@ -4,7 +4,7 @@ const names = ["esmBot", "me_irl", "dankmemes", "hmmm", "gaming", "wholesome", "
 
 class RedditCommand extends MediaCommand {
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     const cleaned = this.clean(newArgs);
     return {
       caption: cleaned.trim() ? cleaned.replaceAll("\n", "").replaceAll(" ", "") : random(names),

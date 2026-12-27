@@ -8,8 +8,7 @@ import serversConfig from "#utils/servers.js";
 class ImageSearchCommand extends PaginationMixin(Command) {
   async run() {
     this.success = false;
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
-    const query = this.getOptionString("query") ?? this.args.join(" ");
+    const query = this.getOptionString("query") ?? this.text;
     if (!query || !query.trim()) return this.getString("commands.responses.image.noInput");
     await this.acknowledge();
     const embeds = [];
@@ -72,7 +71,6 @@ class ImageSearchCommand extends PaginationMixin(Command) {
             },
             author: {
               name: this.getString("commands.responses.image.results"),
-              iconURL: this.client.user.avatarURL(),
             },
           },
         ],

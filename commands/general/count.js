@@ -6,22 +6,13 @@ import * as collections from "#utils/collections.js";
 class CountCommand extends PaginationMixin(Command) {
   async run() {
     if (!this.database) return this.getString("noDatabase");
-    const cmd = (this.getOptionString("command") ?? this.args.join(" ")).trim();
-    const merged = [
-      ...collections.commands.keys(),
-      ...collections.messageCommands.keys(),
-      ...collections.userCommands.keys(),
-    ];
-    if (cmd && (merged.includes(cmd) || collections.aliases.has(cmd))) {
+    const cmd = (this.getOptionString("command") ?? this.text).trim();
+    if (cmd && (collections.commands.has(cmd) || collections.aliases.has(cmd))) {
       const command = collections.aliases.get(cmd) ?? cmd;
       const counts = await this.database.getCounts();
       return this.getString("commands.responses.count.single", {
         params: { command, count: counts.get(command)?.toString() ?? "0" },
       });
-    }
-    if (!this.permissions.has("EMBED_LINKS")) {
-      this.success = false;
-      return this.getString("permissions.noEmbedLinks");
     }
     const counts = await this.database.getCounts();
     const countArray = [];
@@ -58,8 +49,7 @@ class CountCommand extends PaginationMixin(Command) {
             },
             description: value?.join("\n"),
             author: {
-              name: this.author.username,
-              iconURL: this.author.avatarURL(),
+              name: this.author.displayName,
             },
           },
         ],

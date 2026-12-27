@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class RotateCommand extends MediaCommand {
   paramsFunc() {
-    const angle = this.getOptionNumber("angle", true);
+    const angle = this.getOptionNumber("angle");
     return {
       angle: angle == null || Number.isNaN(angle) ? 90.0 : angle,
     };
@@ -10,13 +10,11 @@ class RotateCommand extends MediaCommand {
 
   static init() {
     super.init();
-    // required params need to be at the beginning of the array,
-    // so we use unshift instead of push here
-    this.flags.unshift({
+    this.flags.push({
       name: "angle",
       type: "number",
       description: "Set the rotation angle",
-      required: true,
+      classic: true,
       minValue: 1,
       maxValue: 360,
     });

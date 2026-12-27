@@ -1,7 +1,7 @@
 {
   "name": "esmbot",
   "version": "2026.12.0",
-  "description": "A Discord bot with miscellaneous features",
+  "description": "A Bro app bot with miscellaneous features",
   "license": "MIT",
   "author": "Essem <essem@essem.space>",
   "repository": {
@@ -16,6 +16,10 @@
   },
   "type": "module",
   "imports": {
+    "#bro/*": {
+      "node": "./dist/bro/*",
+      "default": "./src/bro/*"
+    },
     "#cmd-classes/*": {
       "node": "./dist/classes/*",
       "default": "./src/classes/*"
@@ -47,28 +51,29 @@
     "docker:build": "DOCKER_BUILDKIT=1 docker build -t esmbot .",
     "docker:run-bot": "docker run --rm --network=host esmbot",
     "docker:run-api": "docker run --rm --network=host esmbot dist/api/index.js",
-    "docker:run-lava": "docker run --rm --network host -v \"$(pwd)\"/application.yml:/opt/Lavalink/application.yml ghcr.io/lavalink-devs/lavalink:4",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",
-    "start": "node --env-file-if-exists=.env dist/app.js",
-    "start:deno": "deno run -P --env-file src/app.ts",
-    "start:debug": "DEBUG=true node --env-file-if-exists=.env dist/app.js",
-    "start:deno:debug": "DEBUG=true deno run -P --env-file src/app.ts",
+    "start": "node dist/app.js",
+    "test": "tsc && node --test \"test/*.test.js\"",
+    "start:deno": "deno run -P src/app.ts",
+    "start:debug": "DEBUG=true node dist/app.js",
+    "start:deno:debug": "DEBUG=true deno run -P src/app.ts",
     "start-api": "node dist/api/index.js",
     "start-api:deno": "deno run -P src/api/index.ts",
     "start-api:debug": "DEBUG=true node dist/api/index.js",
     "start-api:deno:debug": "DEBUG=true deno run -P src/api/index.ts"
   },
   "dependencies": {
+    "axios": "^1.23.0",
     "bufferutil": "^4.2.0",
+    "dotenv": "^18.0.10",
     "file-type": "^22.3.0",
     "node-addon-api": "^8.9.2",
-    "oceanic.js": "1.16.0",
     "postgres": "^3.4.9",
     "serialize-error": "^13.1.0",
-    "shoukaku": "^4.3.0",
     "undici": "^8.14.1",
+    "werift": "^0.29.4",
     "winston": "^3.19.0",
     "ws": "^8.23.2"
   },

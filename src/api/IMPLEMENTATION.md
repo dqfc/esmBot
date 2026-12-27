@@ -26,7 +26,6 @@ A client sends _requests_ (T-messages) to a server, which subsequently _replies_
 - Twait 0x06
 - Rwait 0x07
 - Rinit 0x08
-- Rsent 0x09
 - Rclose 0xFF
 
 ### Messages
@@ -44,7 +43,6 @@ A client sends _requests_ (T-messages) to a server, which subsequently _replies_
 - Twait tag[2] jid[8]
 - Rwait tag[2]
 - Rinit tag[2] max_jobs[2] running_jobs[2] formats[j]
-- Rsent tag[2] attachment[j]
 - Rclose
 
 ### Job Object
@@ -56,27 +54,11 @@ The job object is formatted like this:
   "cmd": string,        // name of internal media command, e.g. caption
   "inputs": [{          // array of objects describing the input media
     "path": string,     // canonical media URL, used for getting the actual input
-    "spoiler": boolean, // whether the input media has a spoiler tag
   }],
   "params": {           // content varies depending on the command, some common parameters are listed here
     "togif": boolean,   // convert output to gif
     ...
   },
   "id": string,         // identifier for the job object
-  "spoiler": boolean,   // whether to post the output as a spoiler (only when responding directly, see below section)
-  "token": string,      // the interaction token (only when responding directly, see below section)
-  "filesize": number,   // maximum attachment size in bytes allowed for the response (only when responding directly, see below section)
-  "filename": string,   // optional custom filename without extension (only when responding directly, see below section)
-  "alt": string,        // optional attachment description, maximum 1024 characters (only when responding directly, see below section)
 }
 ```
-
-### Direct Posting
-
-The media API will attempt to respond to a command by itself if all of the following criteria is met:
-
-- The original request was done through an interaction/slash command
-- The bot's application/user ID is specified on the API server through the `CLIENT_ID` environment variable
-- The incoming job object has an interaction token set in the job object with the key `token`
-- The output data is a PNG, JPEG, GIF, WEBP, or AVIF
-- The output data is no larger than the `filesize` value in the job object. If unspecified, a limit of 20 MiB is assumed.

@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class FreezeCommand extends MediaCommand {
   paramsFunc() {
-    const frameCount = this.getOptionInteger("endframe", true) ?? Number.parseInt(this.args[0]);
+    const frameCount = this.getOptionInteger("endframe") ?? Number.parseInt(this.args[0]);
     return {
       loop: false,
       frame: Number.isNaN(frameCount) ? -1 : frameCount,

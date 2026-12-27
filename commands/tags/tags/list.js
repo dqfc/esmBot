@@ -4,9 +4,8 @@ import { PaginationMixin } from "#pagination";
 class TagsListCommand extends PaginationMixin(Command) {
   async run() {
     if (!this.database) return this.getString("noDatabase");
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
-    const tagList = await this.database.getTags(this.guild.id);
+    if (!this.server) return this.getString("guildOnly");
+    const tagList = await this.database.getTags(this.server.id);
     const embeds = [];
     const groups = [];
     let arrIndex = 0;
@@ -31,8 +30,7 @@ class TagsListCommand extends PaginationMixin(Command) {
             },
             description: value?.join("\n"),
             author: {
-              name: this.author.username,
-              iconURL: this.author.avatarURL(),
+              name: this.author.displayName,
             },
           },
         ],
@@ -45,7 +43,6 @@ class TagsListCommand extends PaginationMixin(Command) {
 
   static description = "Lists every tag in this server";
   static directAllowed = false;
-  static userAllowed = false;
   static dbRequired = true;
 }
 

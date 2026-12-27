@@ -4,7 +4,7 @@ import Command from "#cmd-classes/command.js";
 class LengthenCommand extends Command {
   async run() {
     await this.acknowledge();
-    const input = this.getOptionString("url") ?? this.args.join(" ");
+    const input = this.getOptionString("url") ?? this.text;
     this.success = false;
     if (!input || !input.trim() || !this.urlCheck(input)) return this.getString("commands.responses.lengthen.noInput");
     if (this.urlCheck(input)) {

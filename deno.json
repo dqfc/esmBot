@@ -1,5 +1,6 @@
 {
   "imports": {
+    "#bro/": "./src/bro/",
     "#cmd-classes/": "./src/classes/",
     "#utils/": "./src/utils/",
     "#pagination": "./src/pagination/pagination.ts",
@@ -12,7 +13,7 @@
       "net": true,
       "read": true,
       "run": {
-        "allow": ["git"]
+        "allow": ["ffmpeg", "ffprobe", "git", "yt-dlp"]
       },
       "sys": ["osRelease", "systemMemoryInfo"],
       "write": true

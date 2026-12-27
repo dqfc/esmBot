@@ -9,29 +9,28 @@ To make managing environment variables easier, an example `.env` file is include
 ### Required
 
 - `NODE_ENV`: Used for tuning the bot to different environments. If you don't know what to set it to, leave it as is.
-- `TOKEN`: Your bot's token. You can find this in the [Discord developer portal](https://discord.com/developers/applications) under your application's Bot tab.
+- `BRO_URL`: The address you open Bro app at, such as `https://bro.example.com`.
+- `BRO_TOKEN`: Your bot's token. You can get one in Bro app under Settings, then Bots.
 - `DB`: The database connection string. By default the `sqlite` and `postgresql` protocols are available, but this can be expanded by putting proper DB driver scripts into `utils/database/`.
-- `OWNER`: Your Discord user ID. This is used for granting yourself access to certain management commands. Adding multiple users is supported by separating the IDs with a comma; however, this is not recommended for security purposes.
-- `PREFIX`: The bot's default command prefix for classic commands. Note that servers can set their own individual prefixes via the `prefix` command.
-- `LOCALE`: The default language/locale for messages sent by the bot. A corresponding locale JSON must be present in the `locales` directory, and if the command is an interaction, it will be overridden by the user's set client language.
+- `OWNER`: Your Bro app username with an @ in front, such as `@olive`, or your user ID. This is used for granting yourself access to certain management commands, including ones that run any code you give them. Adding multiple users is supported by separating them with a comma; however, this is not recommended for security purposes.
+- `PREFIX`: The bot's default command prefix for classic commands. Commands always work with a slash as well. Note that servers can set their own individual prefixes via the `prefix` command.
+- `LOCALE`: The default language/locale for messages sent by the bot. A corresponding locale JSON must be present in the `locales` directory.
 
 ### Optional
 
 These variables that are not necessarily required for the bot to run, but can greatly enhance its functionality:
 
-- `STAYVC`: Set this to true if you want the bot to stay in voice chat after playing music/a sound effect. You can make it leave by using the stop command.
+- `STAYVC`: Set this to true if you want the bot to stay in calls after playing music/a sound effect. You can make it leave by using the stop command.
+- `YTDLP_COOKIES_FROM_BROWSER`: The browser yt-dlp borrows cookies from, defaults to `firefox`. Without cookies, YouTube often thinks the bot is a bot. Add a profile's name or folder after a colon to pick one, such as `firefox:/home/me/bot-profile`. Set it to nothing to go without cookies.
+- `YTDLP_PATH`: Where yt-dlp is, if it isn't in your `PATH`.
+- `SUPPORT_URL`: Where people are sent when a command runs into an error. Defaults to the issues page of this repository.
 - `KLIPY`: An API token from [KLIPY](https://klipy.com/docs). This is required for parsing share links from KLIPY.
-- `REST_PROXY`: A Discord REST URL to use besides the default (`https://discord.com/api/v{version_number}`). Can be useful for proxying requests to Discord through an external server.
-- `REST_TIMEOUT_MS`: An amount of time in milliseconds to wait until outgoing requests to Discord are timed out. Defaults to 15000 (15 seconds).
 - `OUTPUT`: A directory to output the help documentation in Markdown format to. It's recommended to set this to a directory being served by a web server.
-- `TEMPDIR`: A directory that will store generated media files larger than Discord's filesize limit. It's recommended to set this to a directory being served by a web server.
-- `TMP_DOMAIN`: The root domain/directory that the media files larger than Discord's filesize limit are stored at. Example: `https://projectlounge.pw/tmp`
+- `TEMPDIR`: A directory that will store generated media files larger than Bro app's 50 MB limit. It's recommended to set this to a directory being served by a web server.
+- `TMP_DOMAIN`: The root domain/directory that the media files larger than Bro app's 50 MB limit are stored at. Example: `https://projectlounge.pw/tmp`
 - `THRESHOLD`: A filesize threshold that the bot will start deleting old files in `TEMPDIR` at.
-- `CLUSTER_PORT`: The HTTP port to serve cluster management endpoints and [Prometheus](https://prometheus.io/)-compatible metrics on.
-- `API_TYPE`: Set this to "none" if you want to process all media locally. Alternatively, set it to "ws" to use a media API server specified in the `media` block of `config/servers.json`.
-- `ADMIN_SERVER`: A Discord server/guild ID to limit owner-only commands such as eval to.
-- `INTERACTIONS_PORT`: The port to serve the HTTP interaction endpoints on. Both this and `PUBLIC_KEY` need to be set to enable the HTTP interactions server. When enabled, all shards run in a single process.
-- `PUBLIC_KEY`: Your bot's public key; setting this to a non-empty value will enable the HTTP interactions server on the port specified by `INTERACTIONS_PORT`. You can find this in the [Discord developer portal](https://discord.com/developers/applications) under your application's General Information tab.
+- `METRICS_PORT`: The HTTP port to serve [Prometheus](https://prometheus.io/)-compatible metrics on.
+- `API_TYPE`: Set this to "none" if you want to process all media locally. Alternatively, set it to "ws" to use a media API server specified in the `media` block of `config/servers.json`. If your Bro app is on a private network address, start the media API server with `BRO_URL` set as well, or it won't open pictures from there.
 
 ## JSON
 
@@ -42,11 +41,15 @@ The JSON-based configuration files are located in `config/`.
 ```js
 {
   "types": {
-    "classic": false, // Enable/disable "classic" (prefixed) commands, note that classic commands in direct messages will still work
-    "application": true // Enable/disable application commands (slash and context menu commands)
+    "classic": true, // Enable/disable commands that start with the prefix or a mention, and ones without either in direct messages
+    "application": true // Enable/disable commands that start with a slash
   },
   "blacklist": [
     // Names of commands that you don't want the bot to load
+  ],
+  "suggested": [
+    // Names or aliases of commands that Bro app suggests while someone types a slash, up to 50
+    // Every other command still works with a slash, it just isn't suggested
   ]
 }
 ```
@@ -56,10 +59,10 @@ The JSON-based configuration files are located in `config/`.
 ```js
 {
   "emotes": [
-    // Discord emote strings to use in the "Processing... this may take a while" messages, e.g. "<a:processing:818243325891051581>" or "⚙️"
+    // Emoji to use in the "Processing... This might take a while" messages, e.g. "⚙️" or ":processing:" for one of a server's own
   ],
   "messages": [
-    // Strings to use in the bot's activity message/playing status
+    // Strings to use in the bot's status
   ]
 }
 ```
@@ -68,13 +71,6 @@ The JSON-based configuration files are located in `config/`.
 
 ```js
 {
-  "lava": [ // Objects containing info for connecting to Lavalink audio server(s)
-    {
-      "name": "test", // A human-friendly name for the server
-      "url": "localhost:2333", // IP address/domain name and port for the server
-      "auth": "youshallnotpass" // Password/authorization code for the server
-    }
-  ],
   "media": [ // Objects containing info for connecting to WS media server(s)
     {
       "name": "test", // A human-friendly name for the server

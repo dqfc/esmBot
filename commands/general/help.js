@@ -1,20 +1,16 @@
 import Command from "#cmd-classes/command.js";
+import commandsConfig from "#config/commands.json" with { type: "json" };
 import { PaginationMixin } from "#pagination";
 import * as collections from "#utils/collections.js";
-import { convFlagType, flagMap } from "#utils/handler.js";
 import * as help from "#utils/help.js";
 import { getEnv } from "#utils/runtime.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 
 class HelpCommand extends PaginationMixin(Command) {
   async run() {
-    if (!this.permissions.has("EMBED_LINKS")) {
-      this.success = false;
-      return this.getString("permissions.noEmbedLinks");
-    }
     let prefix;
-    if (this.guild && this.database) {
-      prefix = (await this.database.getGuild(this.guild.id)).prefix;
+    if (this.server && this.database) {
+      prefix = (await this.database.getGuild(this.server.id)).prefix;
     } else {
       prefix = getEnv("PREFIX") ?? "&";
     }
@@ -22,7 +18,7 @@ class HelpCommand extends PaginationMixin(Command) {
       this.args.length !== 0 &&
       (collections.commands.has(this.args[0].toLowerCase()) || collections.aliases.has(this.args[0].toLowerCase()))
     ) {
-      const joined = this.args.join(" ").toLowerCase();
+      const joined = this.text.toLowerCase();
       const command = collections.aliases.get(joined) ?? joined;
       const info = collections.commands.get(command);
       if (!info) return this.getString("commands.responses.help.noInfo");
@@ -32,9 +28,8 @@ class HelpCommand extends PaginationMixin(Command) {
           {
             author: {
               name: this.getString("commands.responses.help.header"),
-              iconURL: this.client.user.avatarURL(),
             },
-            title: `${this.guild ? prefix : ""}${command}`,
+            title: `${this.prefix}${command}`,
             url: "https://esmbot.net/help.html",
             description: info.description,
             color: 0xff0000,
@@ -48,7 +43,7 @@ class HelpCommand extends PaginationMixin(Command) {
                 name: this.getString("commands.responses.help.parameters"),
                 value:
                   command === "tags"
-                    ? `[${this.getString("commands.responses.help.name")}]`
+                    ? `<${this.getString("commands.responses.help.name")}>`
                     : params
                       ? params.length !== 0
                         ? params.join(" ")
@@ -74,10 +69,9 @@ class HelpCommand extends PaginationMixin(Command) {
       if (info.flags.length !== 0) {
         const flagInfo = [];
         for (const flag of info.flags) {
-          let type = flag.type;
-          if (typeof type === "string") type = convFlagType(type);
-          if (type === 1) continue;
-          flagInfo.push(`\`--${flag.name}${type ? `=[${flagMap[type]}]` : ""}\` - ${flag.description}`);
+          if (flag.type === "subcommand" || flag.type === "attachment") continue;
+          const value = flag.type === "boolean" ? "" : `=[${flag.type}]`;
+          flagInfo.push(`\`--${flag.name}${value}\` - ${flag.description}`);
         }
         if (flagInfo.length !== 0) {
           embed.embeds[0].fields.push({
@@ -118,7 +112,6 @@ class HelpCommand extends PaginationMixin(Command) {
             author: {
               name: this.getString("commands.responses.help.header"),
               url: "https://esmbot.net/help.html",
-              iconURL: this.client.user.avatarURL(),
             },
             title: value.title,
             description: value.page?.join("\n"),
@@ -134,7 +127,7 @@ class HelpCommand extends PaginationMixin(Command) {
             fields: [
               {
                 name: this.getString("commands.responses.help.prefix"),
-                value: prefix,
+                value: commandsConfig.types.application ? `/ or ${prefix}` : prefix,
               },
             ],
           },
@@ -155,7 +148,6 @@ class HelpCommand extends PaginationMixin(Command) {
       classic: true,
     },
   ];
-  static slashAllowed = false;
 }
 
 export default HelpCommand;

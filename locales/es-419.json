@@ -12,8 +12,6 @@
             "avatar": "Obtiene el avatar (ícono) de un usuario",
             "banner": "Obtiene el banner de un usuario",
             "base64": "Codifica/decodifica una cadena de caracteres (frase) en Base64",
-            "channel": "Habilita/deshabilita comandos clásicos en un canal (use ajustes del servidor para comandos de barra)",
-            "command": "Habilita/deshabilita un comando clásico para un server (use ajustes del servidor para cmds de barra)",
             "count": "Obtiene cuántas veces fue utilizado cada comando",
             "donate": "Aprende más acerca de cómo puedes apoyar el desarrollo de esmBot",
             "emote": "Obtiene la imagen cruda (completa) de un emote (emoji)",
@@ -23,14 +21,11 @@
             "image": "Busca por imágenes a lo largo y ancho de la web",
             "info": "Obtiene alguna información y créditos acerca de mí",
             "lengthen": "Alarga una dirección URL corta",
-            "ping": "Pingea a los servidores de Discord",
             "prefix": "Verifica/cambia el prefijo del servidor",
             "raw": "Obtiene una dirección URL directa de una imagen (útil para guardar GIFs de sitios como Tenor)",
             "reload": "Recarga un comando",
             "restart": "Me reinicia",
-            "soundreload": "Intenta reconectar a todos los nodos de Lavalink disponibles",
             "stats": "Obtiene algunas estadísticas acerca de mí",
-            "sticker": "Obtiene la imagen cruda (completa) de un sticker",
             "youtube": "Busca en YouTube",
             "blur": "Difumina una imagen",
             "caption2": "Añade un epígrafe/lista de etiquetas a una imagen",
@@ -47,7 +42,6 @@
             "grayscale": "Añade un filtro de escala de grises",
             "haah": "Espeja el lado izquierdo de una imagen hacia el derecho",
             "hooh": "Espeja la mitad baja de una imagen hacia la mitad alta",
-            "snowflake": "Convierte una id de Snowflake de Discord a una marca horaria",
             "freeze": "Hace que una secuencia de imágenes (GIF) se reproduzca solo una vez",
             "sonic": "Crea una imagen de Sonic con una burbuja de texto",
             "broadcast": "Transmite un mensaje en reproducción hasta que el comando se vuelva a ejecutar o el bot se reinicie"
@@ -78,8 +72,7 @@
         },
         "names": {
             "bounce": "rebotar",
-            "caption": "encabezado",
-            "Select Image": "Seleccionar imágen"
+            "caption": "encabezado"
         },
         "noImage": {
             "bounce": "¡Necesitas subir una imágen o GIF para que rebote!",
@@ -89,7 +82,6 @@
             "caption": "¡Necesitas incluir un texto para añadirlo como encabezado!"
         }
     },
-    "error": "¡Ups! Encontré un error al correr ese comando. Por favor, envía el contenido del archivo adjunto en el siguiente link o en el servidor de soporte de esmBot:",
     "image": {
         "couldNotFind": "¡No encontré una imágen en ese mensaje!",
         "empty": "¡El resultado está vacío!",
@@ -100,10 +92,8 @@
             "togif": "agif"
         },
         "flags": {
-            "ephemeral": "Intenta enviar el resultado como una respuesta temporaria/efímera",
             "image": "Una imágen o GIF adjunto",
             "link": "Una URL de una imágen o GIF",
-            "spoiler": "Intenta enviar el resultado como un spoiler",
             "text": "El texto que irá en la imágen",
             "togif": "Forzar un GIF como resultado"
         },
@@ -114,20 +104,14 @@
         "noImage": "¡Necesitas subir una imágen o GIF!",
         "noResult": "No recibí respuesta del servidor de imágenes. Por favor inténtalo de nuevo.",
         "noServers": "No me pude conectar a los servidores de imágenes, puede que estén caídos o que se estén reiniciando. Por favor espera.",
-        "noTempServer": "La imágen que resultó del comando pesa más de 25MB, así que no la puedo subir.",
         "noParam": "¡Necesitas incluir un texto!",
         "processing": "Procesando... Puede que esto tarde",
         "ratelimit": "El servidor en el que está subida tu imágen está bloqueándome temporariamente. Intenta subir tu imágen a otro lado.",
         "selected": "Se he seleccionado la imágen para tu siguiente comando.",
         "slowDown": "Por favor, ve más despacio.",
-        "tempSite": "La imágen que resultó del comando pesa más de 25MB, así que se subió a una página externa.",
         "timeout": "Recuperar la imágen del servidor tardó demasiado. Por favor intenta de nuevo, sube tu imágen a otro lado, o usa otra imágen.",
-        "tip": "(Consejo: intenta hacer click derecho/mantener presionado un mensaje y presionar Apps -> Seleccionar imágen, e intentálo de nuevo.)",
         "tooLong": "La imágen tardó demasiado en ser procesada (>=10 minutes), así que se canceló el trabajo. Intenta subir una imágen más pequeña.",
         "tryAgain": "Este trabajo de imágen no se pudo completar porque el servidor en el que corría se apagó. Intenta correr el comando de nuevo.",
         "unknown": "La imágen que resultó no estaba en un formato reconocible. Por favor inténtalo de nuevo."
-    },
-    "permissions": {
-        "noAttachFiles": "¡No tengo el permiso `Adjuntar archivos` activado!"
     }
 }

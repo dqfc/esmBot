@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class SonicCommand extends MediaCommand {
   paramsFunc() {
-    const inputText = this.getOptionString("text") ?? this.args.join(" ");
+    const inputText = this.getOptionString("text") ?? this.text;
     return {
       text: this.clean(inputText),
     };

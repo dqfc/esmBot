@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "lib": ["es2023"],
+    "lib": ["es2024"],
     "target": "esnext",
     "module": "nodenext",
     "outDir": "./dist",
@@ -14,6 +14,7 @@
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "paths": {
+      "#bro/*": ["./src/bro/*"],
       "#cmd-classes/*": ["./src/classes/*"],
       "#utils/*": ["./src/utils/*"],
       "#pagination": ["./src/pagination/pagination.js"],

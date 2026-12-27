@@ -17,7 +17,6 @@
             "help": "Obtener una lista de comandos",
             "image": "Buscar imágenes en la web",
             "info": "Obtener información y créditos acerca de mi",
-            "ping": "Hacer ping a los servidores de Discord",
             "reload": "Recargar un comando",
             "restart": "Reiníciame",
             "stats": "Obtener estadísticas acerca de mi",
@@ -29,11 +28,9 @@
             "gif": "Convertir una imagen a GIF",
             "invert": "Invertir una imagen",
             "pixelate": "Pixelar una imagen",
-            "soundreload": "Intentar reconectar a todos los nodos disponibles de Lavalink",
             "motivate": "Generar un póster motivacional",
             "homebrew": "Crea una edición de el Canal Homebrew",
-            "sonic": "Crea una imagen de Burbuja de texto de Sonic",
-            "channel": "Habilitar/deshabilitar comandos clásicos en un canal (use los ajustes del servidor para los comandos con slash)"
+            "sonic": "Crea una imagen de Burbuja de texto de Sonic"
         },
         "flagNames": {
             "caption": {
@@ -186,8 +183,7 @@
         },
         "names": {
             "bounce": "rebotar",
-            "caption": "leyenda",
-            "Select Image": "Seleccionar imagen"
+            "caption": "leyenda"
         },
         "noImage": {
             "bounce": "¡Necesitas subir una imagen o GIF para que rebote!",
@@ -203,7 +199,6 @@
             }
         }
     },
-    "error": "¡Ups! Encontré un error al ejecutar ese comando. Por favor, envía el contenido del archivo adjunto en el siguiente link o en el servidor de soporte de esmBot:",
     "image": {
         "couldNotFind": "¡No encontré una imagen en ese mensaje!",
         "empty": "¡El resultado está vacío!",
@@ -214,10 +209,8 @@
             "togif": "agif"
         },
         "flags": {
-            "ephemeral": "Intenta enviar el resultado como una respuesta temporaria/efímera",
             "image": "Una imagen o GIF adjunto",
             "link": "Una URL de una imagen o GIF",
-            "spoiler": "Intenta enviar el resultado como un spoiler",
             "text": "El texto que irá en la imagen",
             "togif": "Forzar un GIF como resultado"
         },
@@ -228,20 +221,14 @@
         "noImage": "¡Necesitas subir una imagen o GIF!",
         "noResult": "No recibí respuesta del servidor de imágenes. Por favor inténtalo de nuevo.",
         "noServers": "No me pude conectar a los servidores de imágenes, puede que estén caídos o que se estén reiniciando. Por favor espera.",
-        "noTempServer": "La imagen que resultó del comando pesa más de 25MB, así que no la puedo subir.",
         "noParam": "¡Necesitas incluir un texto!",
         "processing": "Procesando... Puede que esto tarde",
         "ratelimit": "El servidor en el que está subida tu imagen está bloqueándome temporariamente. Intenta subir tu imagen a otro lado.",
         "selected": "Se he seleccionado la imagen para tu siguiente comando.",
         "slowDown": "Por favor, ve más despacio.",
-        "tempSite": "La imagen que resultó del comando pesa más de 25MB, así que se subió a una página externa.",
         "timeout": "Recuperar la imagen del servidor tardó demasiado. Por favor intenta de nuevo, sube tu imagen a otro lado, o usa otra imagen.",
-        "tip": "(Consejo: intenta hacer click derecho/mantener presionado un mensaje y presionar Aplicaciones -> Seleccionar imagen, e intentálo de nuevo.)",
         "tooLong": "La imagen tardó demasiado en ser procesada (>=10 minutes), así que se canceló el trabajo. Intenta subir una imagen más pequeña.",
         "tryAgain": "Este trabajo de imagen no se pudo completar porque el servidor en el que corría se apagó. Intenta correr el comando de nuevo.",
         "unknown": "La imagen que resultó no estaba en un formato reconocible. Por favor inténtalo de nuevo."
-    },
-    "permissions": {
-        "noAttachFiles": "¡No tengo el permiso `Adjuntar archivos` activado!"
     }
 }

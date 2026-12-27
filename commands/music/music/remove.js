@@ -1,26 +1,20 @@
 import MusicCommand from "#cmd-classes/musicCommand.js";
-import { getEnv } from "#utils/runtime.js";
-import { queues } from "#utils/soundplayer.js";
 /** @import { CommandFlag } from "#utils/types.js" */
 
 class MusicRemoveCommand extends MusicCommand {
   async run() {
     this.success = false;
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.member?.voiceState) return this.getString("sound.noVoiceState");
-    if (!this.guild.voiceStates.get(this.client.user.id)?.channelID) return this.getString("sound.notInVoice");
-    if (!this.connection) return this.getString("sound.noConnection");
-    const owners = getEnv("OWNER")?.split(",") ?? [];
-    if (this.connection.host !== this.author.id && !owners.includes(this.connection.host))
-      return this.getString("commands.responses.remove.notHost");
-    const pos = this.getOptionInteger("position", true) ?? Number.parseInt(this.args[0]);
-    if (Number.isNaN(pos) || pos > this.queue.length || pos < 1)
+    if (!this.server) return this.getString("guildOnly");
+    if (!this.inVoice) return this.getString("sound.noVoiceState");
+    if (!this.connection) return this.getString("sound.notInVoice");
+    if (!this.isHost && !this.isOwner) return this.getString("commands.responses.remove.notHost");
+    const pos = this.getOptionInteger("position");
+    // The first one is playing right now. That's what the skip command is for.
+    if (pos === undefined || pos < 2 || pos > this.queue.length)
       return this.getString("commands.responses.remove.invalidPosition");
-    const removed = this.queue.splice(pos, 1);
-    if (removed.length === 0) return this.getString("commands.responses.remove.invalidPosition");
-    queues.set(this.guild.id, this.queue);
+    const [removed] = this.queue.splice(pos - 1, 1);
     this.success = true;
-    return `🔊 ${this.getString("commands.responses.remove.removed", { params: { song: removed[0].info.title ? removed[0].info.title : this.getString("sound.blank") } })}`;
+    return `🔊 ${this.getString("commands.responses.remove.removed", { params: { song: removed.title || this.getString("sound.blank") } })}`;
   }
 
   /** @type {CommandFlag[]} */
@@ -29,7 +23,7 @@ class MusicRemoveCommand extends MusicCommand {
       name: "position",
       type: "integer",
       description: "The queue position you want to remove",
-      minValue: 1,
+      minValue: 2,
       required: true,
       classic: true,
     },

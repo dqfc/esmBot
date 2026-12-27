@@ -1,137 +1,93 @@
-import { type AnyTextableChannel, GroupChannel, type Message, PrivateChannel, ThreadChannel } from "oceanic.js";
 import Command from "#cmd-classes/command.js";
+import commandsConfig from "#config/commands.json" with { type: "json" };
 import { aliases, commands } from "#utils/collections.js";
 import { getString } from "#utils/i18n.js";
 import { invokeCommand } from "#utils/invoke.js";
 import logger from "#utils/logger.js";
-import parseCommand from "#utils/parseCommand.js";
+import {
+  describeArguments,
+  findCommand,
+  matchTrigger,
+  parseArguments,
+  parseRaw,
+  UsageError,
+} from "#utils/parseCommand.js";
 import { getEnv } from "#utils/runtime.js";
-import type { DBGuild, EventParams } from "#utils/types.js";
-
-let mentionRegex: RegExp;
+import type { EventParams } from "#utils/types.js";
+import type { Message } from "../bro/types.ts";
 
 /**
- * Runs when someone sends a message.
+ * Runs when someone sends a message. Finds out if it's a command, and runs it.
  */
 export default async ({ client, database }: EventParams, message: Message) => {
-  // block if client is not ready yet
-  if (!client.ready) return;
-
-  // ignore other bots
-  if (message.author.bot) return;
-
-  // ignore when message content is missing
+  // ignore the bot itself, notices from Bro app, webhooks and forwarded messages
+  if (message.authorId === client.user.id || message.system || message.webhook || message.forwarded) return;
   if (message.content === "") return;
 
-  // don't run command if bot can't send messages
-  let permChannel: AnyTextableChannel | undefined;
-  if (message.channel instanceof ThreadChannel && !message.channel.parent) {
-    try {
-      permChannel = await client.rest.channels.get<AnyTextableChannel>(message.channel.parentID);
-    } catch {
-      return;
-    }
-  } else {
-    permChannel = message.channel;
-  }
-  if (
-    message.guildID &&
-    !(permChannel instanceof PrivateChannel) &&
-    !(permChannel instanceof GroupChannel) &&
-    permChannel?.guild.roles.size !== 0 &&
-    !permChannel?.permissionsOf(client.user.id).has("SEND_MESSAGES")
-  )
-    return;
+  const channel = client.cache.channel(message.channelId);
+  const author = client.cache.users.get(message.authorId);
+  // ignore other bots
+  if (!channel || !author || author.isBot) return;
 
-  if (!mentionRegex) mentionRegex = new RegExp(`^<@!?${client.user.id}> `);
-
-  let guildDB: DBGuild | undefined;
-  let text: string;
+  const server = client.cache.serverOf(channel.id);
   const defaultPrefix = getEnv("PREFIX") ?? "&";
-  const mentionResult = message.content.match(mentionRegex);
-  if (mentionResult) {
-    text = message.content.substring(mentionResult[0].length).trim();
-  } else if (message.guildID && database) {
-    guildDB = await database.getGuild(message.guildID);
-    if (message.content.startsWith(guildDB.prefix)) {
-      text = message.content.substring(guildDB.prefix.length).trim();
-    } else {
-      return;
-    }
-  } else if (message.content.startsWith(defaultPrefix)) {
-    text = message.content.substring(defaultPrefix.length).trim();
-  } else if (!message.guildID) {
-    text = message.content;
-  } else {
-    return;
+  const { classic, application } = commandsConfig.types;
+  const trigger = {
+    username: client.user.username,
+    dm: channel.type === "dm" && !channel.group,
+    slash: application,
+    classic,
+  };
+
+  // Looking up the prefix is only needed if the message didn't turn out to be a command without it.
+  let guildDB = undefined;
+  let input = matchTrigger(message.content, { ...trigger, prefix: "" });
+  if (input === undefined && classic) {
+    if (server && database) guildDB = await database.getGuild(server.id);
+    input = matchTrigger(message.content, { ...trigger, prefix: guildDB?.prefix ?? defaultPrefix });
+  } else if (trigger.dm && classic && message.content.startsWith(defaultPrefix)) {
+    input = message.content.slice(defaultPrefix.length).trim();
   }
-
-  // separate commands and args
-  const preArgs = text.split(/\s+/g);
-  const shifted = preArgs.shift();
-  if (!shifted) return;
-  const command = shifted.toLowerCase();
-  const aliased = aliases.get(command);
-
-  const cmdName = aliased ?? command;
+  if (!input) return;
 
   // check if command exists and if it's enabled
-  const cmdBase = commands.get(cmdName);
-  if (!cmdBase) return;
-
-  let cmd = cmdBase as typeof Command;
+  const found = findCommand(input, commands, aliases);
+  if (!found) return;
+  const { name: cmdName, command: cmd, rest, word } = found;
   if (!(cmd.prototype instanceof Command)) return;
 
-  // parse args
-  const parsed = parseCommand(preArgs);
-  let canon = cmdName;
-  if (cmdBase.baseCommand) {
-    const lowerSub = parsed.args.map((v) => v.toLowerCase());
-    for (const sub of lowerSub) {
-      const newCanon = `${canon} ${sub}`;
-      const subAlias = aliases.get(newCanon);
-      const subCmd = commands.get(subAlias ?? newCanon);
-      if (!subCmd) break;
-      cmd = subCmd as typeof Command;
-      canon = newCanon;
-      parsed.args = parsed.args.slice(1);
-    }
-  }
-
-  if (!cmd) return;
+  const reply = (content: string) => client.send(channel.id, { content }, message.id);
+  const fail = (e: unknown) => logger.error(`Couldn't answer a command: ${e}`);
 
   // block certain commands from running in DMs
-  if (!cmd.directAllowed && !message.guildID) return;
-
-  if (cmd.dbRequired && !database) {
-    await client.rest.channels.createMessage(message.channelID, {
-      content: getString("noDatabase"),
-    });
-    return;
-  }
+  if (!cmd.directAllowed && !server) return void (await reply(getString("guildOnly")).catch(fail));
+  if (cmd.dbRequired && !database) return void (await reply(getString("noDatabase")).catch(fail));
 
   // don't run if message is in a disabled channel
-  if (message.guildID && database) {
-    if (!guildDB) guildDB = await database.getGuild(message.guildID);
-    if (guildDB.disabled.includes(message.channelID) && command !== "channel") return;
-
-    const disabledCmds = guildDB.disabled_commands;
-    if (disabledCmds.includes(command) || disabledCmds.includes(cmdName) || disabledCmds.includes(canon)) return;
+  if (server && database) {
+    guildDB ??= await database.getGuild(server.id);
+    const baseName = cmdName.split(" ")[0];
+    if (guildDB.disabled.includes(channel.id) && baseName !== "channel") return;
+    if ([word, baseName, cmdName].some((v) => guildDB!.disabled_commands.includes(v))) return;
   }
 
   // actually run the command
-  const disableLog = getEnv("DISABLE_CMD_LOG");
-  if (!disableLog || disableLog !== "true") {
-    logger.log("log", `${message.author.username} (${message.author.id}) ran classic command ${command}`);
+  if (getEnv("DISABLE_CMD_LOG") !== "true") {
+    logger.log("log", `${author.username} (${author.id}) ran command ${cmdName}`);
   }
 
-  const commandClass = new cmd(client, database, {
-    type: "classic",
-    cmdName: canon,
-    message,
-    args: parsed.args,
-    content: text.replace(command, "").trim(), // we also provide the message content as a parameter for cases where we need more accuracy
-    specialArgs: parsed.flags,
-  });
-  await invokeCommand(commandClass);
+  const prefix = application ? "/" : (guildDB?.prefix ?? defaultPrefix);
+  let parsed;
+  try {
+    parsed = cmd.rawArgs ? parseRaw(rest) : parseArguments(rest, cmd.flags);
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e;
+    const usage = getString("usage.usage", {
+      params: { usage: `${prefix}${cmdName} ${describeArguments(cmd.flags)}`.trim(), help: `${prefix}help ${cmdName}` },
+    });
+    await reply(`${getString(e.key, { params: e.params })}\n${usage}`).catch(fail);
+    return;
+  }
+
+  await invokeCommand(new cmd(client, database, { cmdName, message, channel, author, parsed, prefix }));
 };

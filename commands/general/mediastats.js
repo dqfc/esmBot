@@ -3,17 +3,12 @@ import { connections } from "#utils/media.js";
 
 class MediaStatsCommand extends Command {
   async run() {
-    if (!this.permissions.has("EMBED_LINKS")) {
-      this.success = false;
-      return this.getString("permissions.noEmbedLinks");
-    }
     await this.acknowledge();
     const embed = {
       embeds: [
         {
           author: {
             name: this.getString("commands.responses.mediastats.header"),
-            iconURL: this.client.user.avatarURL(),
           },
           color: 0xff0000,
           description: this.getString("commands.responses.mediastats.connected", {

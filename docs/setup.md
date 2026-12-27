@@ -1,11 +1,5 @@
 # Setup
 
-!!! danger
-
-    **If you want to use the bot right now, head on over to [esmbot.net](https://esmbot.net) and click the big "Invite" button! After adding it to your account/server, no further setup is required; type / to view the list of commands.**
-
-    The following guide is intended for people who want to run their own versions of esmBot on their own computers using the public source code. If you've never heard of (or are uninterested in messing with) package managers, Node.js, or Git, and your goal is to use commands like /caption or /gif, please reread the beginning of this big red box; otherwise, continue below for steps on how to self-host esmBot.
-
 Here are some instructions to get esmBot up and running from source.
 
 ??? check "Recommended system requirements"
@@ -19,11 +13,9 @@ Here are some instructions to get esmBot up and running from source.
 
     If you want to run the bot on Windows, [Windows Subsystem for Linux](https://learn.microsoft.com/windows/wsl/install) is recommended. This guide is somewhat centered around Unix-like systems, so for now you're mostly on your own if you decide not to use WSL.
 
-If you have any further questions regarding setup, feel free to ask in the #support channel on the [esmBot Support server](https://esmbot.net/support).
-
 !!! tip
 
-    You can run the bot using Docker or Podman for a somewhat simpler setup experience. See the [container setup guide](https://docs.esmbot.net/containers).
+    You can run the bot using Docker or Podman for a somewhat simpler setup experience. See the [container setup guide](containers.md).
 
 ### 1. Install the required native dependencies.
 
@@ -130,7 +122,7 @@ esmBot officially supports two database systems: SQLite and PostgreSQL. While SQ
 
 If you would like to use the SQLite database, no configuration is needed and you can move on to the next step.
 
-If you would like to use the PostgreSQL database, view the [PostgreSQL setup instructions](https://docs.esmbot.net/postgresql) and come back here when you're finished.
+If you would like to use the PostgreSQL database, view the [PostgreSQL setup instructions](postgresql.md) and come back here when you're finished.
 
 ---
 
@@ -138,7 +130,7 @@ If you would like to use the PostgreSQL database, view the [PostgreSQL setup ins
 
 ```sh
 cd ~
-git clone --recursive https://github.com/esmBot/esmBot
+git clone --recursive https://github.com/dqfc/esmBot
 cd esmBot
 pnpm install
 pnpm build
@@ -146,65 +138,29 @@ pnpm build
 
 ---
 
-### 5. (Optional) Set up Lavalink.
+### 5. (Optional) Set up music.
 
-Lavalink is the audio server used by esmBot for music playback. If you do not plan on using this feature, you can safely skip this step.
+The bot plays music by itself, so there's no separate audio server. It needs two programs: FFmpeg, which you installed in step 1, and [yt-dlp](https://github.com/yt-dlp/yt-dlp). If you do not plan on using this feature, you can safely skip this step.
+
+YouTube changes often, so the yt-dlp in your system's package manager is usually too old. Install it with [pipx](https://pipx.pypa.io/stable/installation/) instead:
+
+```sh
+pipx install "yt-dlp[default]"
+```
+
+If music stops working at some point, updating it is the first thing to try:
+
+```sh
+pipx upgrade yt-dlp
+```
+
+YouTube also tends to ask servers to "sign in to confirm you're not a bot". To get around that, yt-dlp uses the cookies from Firefox. Install Firefox on the computer the bot runs on, as the same user, and sign in to YouTube with it.
 
 !!! warning
 
-    There are websites out there providing lists of public Lavalink instances that can be used with the bot. However, these are not recommended due to performance/security concerns and missing features, and it is highly recommended to set one up yourself instead using the steps below.
+    Everyone who can use the bot plays music as that account. That includes its private playlists, and YouTube can block accounts that do this a lot. Make a new account for the bot instead of using your own.
 
-esmBot requires Lavalink version v4 or later, which requires a Java (17 or later) installation. Choose the OS you're using below for the command to use to install Java.
-
-=== "Debian/Ubuntu"
-
-    ```sh
-    sudo apt-get install openjdk-21-jdk
-    ```
-
-=== "Fedora/RHEL"
-
-    ```sh
-    sudo dnf install java-21-openjdk
-    ```
-
-=== "Alpine"
-
-    ```sh
-    sudo apk add openjdk21
-    ```
-
-=== "Arch/Manjaro"
-
-    ```sh
-    sudo pacman -S jdk-openjdk
-    ```
-
-=== "macOS (Homebrew)"
-
-    ```sh
-    brew install openjdk
-    ```
-
-Initial setup is like this:
-
-```sh
-cd ~
-mkdir Lavalink
-cd Lavalink
-curl -OL https://github.com/lavalink-devs/Lavalink/releases/latest/download/Lavalink.jar
-ln -s ~/esmBot/application.yml .
-```
-
-To run Lavalink, you can use this command:
-
-```sh
-java -jar Lavalink.jar
-```
-
-!!! info
-
-    You'll need to run Lavalink alongside the bot in order to use it. There are a few methods to do this, such as the `screen` command, creating a new systemd service, or opening a new terminal session alongside your current one.
+To use a different browser or profile, see `YTDLP_COOKIES_FROM_BROWSER` in the [config reference](config.md). Run the bot's `soundreload` command after changing anything here.
 
 ---
 
@@ -226,11 +182,15 @@ To edit this file in the terminal, run this command:
 nano .env
 ```
 
-This will launch a text editor with the file ready to go. Create a Discord application in the [Discord developer portal](https://discord.com/developers/applications) and select the Bot tab on the left, then create a bot user. Once you've done this, copy the token it gives you and put it in the `TOKEN` variable.
+This will launch a text editor with the file ready to go. In Bro app, open Settings, then Bots, and create a bot. Then fill in at least these:
+
+- `BRO_URL`: The address you open Bro app at, such as `https://bro.example.com`.
+- `BRO_TOKEN`: The token Bro app gave you for the bot. Never share it.
+- `OWNER`: Your own username with an @ in front, such as `@olive`.
 
 When you're finished editing the file, press Ctrl + X, then Y and Enter.
 
-The [config reference](https://docs.esmbot.net/config) gives an overview of each of the variables in the `.env` file.
+The [config reference](config.md) gives an overview of each of the variables in the `.env` file.
 
 ---
 
@@ -242,17 +202,9 @@ Once everything else is set up, you can start the bot like so:
 pnpm start
 ```
 
-If the bot starts successfully, you're done! You can invite the bot to your server by generating an invite link under OAuth -> URL Generator in the Discord application dashboard.
+If the bot starts successfully, you're done! Add it to a server from Bro app, where you have to be the owner or an admin. Then type `/help` in one of its channels.
 
-!!! note
-
-    You will need to select the `bot` and `applications.commands` scopes.
-    The following permissions are needed in most cases for the bot to work properly:
-
-    <figure markdown>
-    ![Required permissions](assets/permissions.png){ loading=lazy, width=500 }
-    <figcaption>click to enlarge</figcaption>
-    </figure>
+Make the bot an admin only if you want it to. It works fine as a member.
 
 If you want the bot to run 24/7, you can use the [PM2](https://pm2.keymetrics.io) process manager. Install it using the following command:
 
@@ -298,8 +250,12 @@ pm2 start ecosystem.config.cjs
 
 ??? faq "Gifs from Tenor and KLIPY result in a "no decode delegate for this image format" or "improper image header" error"
 
-    Tenor and KLIPY GIFs are typically delivered as videos, which libvips can't decode most of the time. This should be handled for Tenor GIFs; if this happens, it is most likely a bug and should be reported on the [issue tracker](https://github.com/esmBot/esmBot/issues) or in the [esmBot Support server](https://esmbot.net/support). For KLIPY, you'll need to get a KLIPY API key from the [KLIPY partner panel](https://partner.klipy.com) and put it in the `KLIPY` variable in .env.
+    Tenor and KLIPY GIFs are typically delivered as videos, which libvips can't decode most of the time. This should be handled for Tenor GIFs; if this happens, it is most likely a bug and should be reported on the [issue tracker](https://github.com/dqfc/esmBot/issues). For KLIPY, you'll need to get a KLIPY API key from the [KLIPY partner panel](https://partner.klipy.com) and put it in the `KLIPY` variable in .env.
 
----
+??? faq "Bro app didn't accept the bot's token"
 
-If you have any further questions regarding self-hosting, feel free to ask in the #support channel on the [esmBot Support server](https://esmbot.net/support).
+    The token in `BRO_TOKEN` is wrong, or was replaced. Get a new one in Bro app under Settings, then Bots, put it in `.env`, and start the bot again.
+
+??? faq "Music says "Sign in to confirm you're not a bot""
+
+    YouTube blocked the request. Follow [step 5](#5-optional-set-up-music) to let yt-dlp use your Firefox cookies.

@@ -11,8 +11,6 @@
             "avatar": "Löytää käyttäjän avatarin",
             "banner": "Löytää käyttäjän bannerin",
             "base64": "Muuntaa/purkaa Base64 merkkijonon",
-            "channel": "Ottaa/poistaa käytöstä klassisia komentoja kanavalla (käytä palvelinasetuksia kautta komentoihin)",
-            "command": "Ottaa/poistaa käytöstä klassisia komentoja palvelimella (käytä palvelinasetuksia kautta komentoihin)",
             "count": "Löytää montako kertaa jokaista komentoa on käytetty",
             "donate": "Opi lisää kuinka voit tukea esmBotin kehitystä",
             "emote": "Tekee emojista kuvan",
@@ -22,14 +20,10 @@
             "image": "Hakee kuvia netistä",
             "info": "Löytää infoa ja kredittejä minusta",
             "lengthen": "Pidentää lyhyttä URL-osoitetta",
-            "ping": "Pingaa Discordin palvelimia",
             "prefix": "Löytää/vaihtaa palvelimen etuliitettä",
             "reload": "Lataa komennon uudelleen",
             "restart": "Käynnistää minut uudelleen",
-            "snowflake": "Muuntaa Discord snowflake id:n aikaleimaksi",
-            "soundreload": "Yrittää yhdistää kaikkiin saatavilla oleviin Lavalink solmuihin uudestaan",
             "stats": "Löytää tilastoja minusta",
-            "sticker": "Tekee tarrasta kuvan",
             "youtube": "Hakee YouTubesta",
             "blur": "Sumentaa kuvan",
             "caption2": "Lisää otsikko/täg listan kuvaan",
@@ -85,7 +79,6 @@
             "tile": "Tekee kuvasta laatta kuvion",
             "wide": "Venyttää kuvan 19 kertaa leveämmäksi",
             "woow": "Peilaa kuvan yläosan alhaalle",
-            "Select Image": "Kuvausta ei löydy",
             "hue": "Vaihtaa kuvan värisävyn",
             "fade": "Haalistaa kuvan",
             "mediareload": "Yrittää yhdistää uudelleen jokaiselle käytössä olevalle median käsittelypalvelimelle",
@@ -93,10 +86,6 @@
             "slide": "Liu'uttaa kuvaa tiettyyn suuntaan"
         },
         "flags": {
-            "command": {
-                "disable": "Poistaa käytöstä klassisen komennon",
-                "enable": "Ottaa käytöön klassisen komennon"
-            },
             "help": {
                 "command": "Komento josta haluat hankkia tietoa"
             },
@@ -135,10 +124,6 @@
             "broadcast": {
                 "message": "Lähetettävä viesti"
             },
-            "channel": {
-                "enable": "Ottaa klassiset komennot käyttöön kanavalla",
-                "disable": "Poistaa klassiset komennot käytöstä kanavalla"
-            },
             "channel enable": {
                 "text": "Purettava teksti"
             },
@@ -155,8 +140,7 @@
                 "prefix": "Palvelimen etuliite jota haluat käyttää"
             },
             "reload": {
-                "cmd": "Uudelleen ladattava komento",
-                "skipsend": "Ohittaa uusien sovelluskomentotietojen lähettämisen Discordiin"
+                "cmd": "Uudelleen ladattava komento"
             },
             "caption": {
                 "noegg": "Poista käytöstä... jotakin. En kuitenkaan kerro mitä se on.",
@@ -188,8 +172,7 @@
                 "emoji": "Emoji jonka haluat löytää"
             },
             "eval": {
-                "code": "Suoritettava koodi",
-                "broadcast": "Suorita kaikissa botti prosesseissa (käytä vain jos tiedät mitä teet!)"
+                "code": "Suoritettava koodi"
             },
             "exec": {
                 "cmd": "Suoritettava komento"
@@ -259,8 +242,7 @@
                 "get": "Hankkii merkinnän",
                 "list": "Antaa listan jokaisesta merkinnästä tällä palvelimella",
                 "owner": "Kertoo merkinnän omistajan",
-                "random": "Hankkii satunnaisen merkinnän",
-                "role": "Hallitse rooli lupia tageja varten"
+                "random": "Hankkii satunnaisen merkinnän"
             },
             "tags get": {
                 "name": "Merkinnän nimi"
@@ -355,8 +337,7 @@
                 "disable": "hylkää"
             },
             "eval": {
-                "code": "koodi",
-                "broadcast": "lähetä"
+                "code": "koodi"
             },
             "exec": {
                 "cmd": "cmd"
@@ -554,7 +535,6 @@
             "snowflake": "lumihiutale",
             "soundreload": "lataaääni",
             "stats": "tiedot",
-            "sticker": "tarra",
             "blur": "sumenna",
             "bounce": "hypytä",
             "caption": "otsikko",
@@ -583,7 +563,6 @@
             "wall": "seinä",
             "whisper": "kuiskaa",
             "wide": "leveä",
-            "Select Image": "Valitse Kuva",
             "music": "musiikki",
             "tags": "merkinnät",
             "reload": "lataauudelleen",
@@ -720,8 +699,7 @@
                 "currentHost": "Tämänhetkinen äänikanavan isäntä on **{{member}}**",
                 "notHost": "Vain tämänhetkinen ääni-istunnon isäntä voi valita uuden isännän!",
                 "notMember": "Tuo käyttäjä ei ole palvelimella!",
-                "noUser": "En voi löytää tuota käyttäjää!",
-                "currentHostId": "Tämänhetkinen äänikanavan isäntä on käyttäjä jolla on ID `{{id}}`."
+                "noUser": "En voi löytää tuota käyttäjää!"
             },
             "channel": {
                 "alreadyDisabled": "Olen jo otettu pois käytöstä tällä kanavalla!",
@@ -746,9 +724,7 @@
             "info": {
                 "clickHere": "Klikkaa tästä!",
                 "creditsHeader": "Krediitit:",
-                "officialServer": "Virallinen Palvelin:",
                 "privacyPolicy": "Tietosuojakäytäntö:",
-                "processOnly": "{{count}} (ainoastaan tälle prosessille)",
                 "sourceCode": "Lähdekoodi:",
                 "totalServers": "Palvelimissa:",
                 "translate": "Käännä:",
@@ -797,8 +773,7 @@
                 "support": "Tykkäätkö esmBotista? Harkitse tekijän tukemista Patreonissa pitämään sen käynnissä!"
             },
             "emote": {
-                "invalidEmoji": "Sinun pitää antaa emoji saadaksesi kuvan!",
-                "noInput": "En voinut löytää emojia tuosta viestistä!"
+                "invalidEmoji": "Sinun pitää antaa emoji saadaksesi kuvan!"
             },
             "eval": {
                 "botOwnerOnly": "Vain botin omistaja voi käyttää evalia!"
@@ -827,14 +802,10 @@
                 "noUserBanner": "Tällä käyttäjällä ei ole banneria!",
                 "noSelfBanner": "Sinulla ei ole banneria!"
             },
-            "nowplaying": {
-                "noTrack": "Löytyi ongelma tämänhetkisen kappaleen löytämisessä."
-            },
             "ping": {
                 "latency": "Viive: {{latency}}ms",
                 "ping": "Ping?",
-                "pong": "Pong!",
-                "shardLatency": "Osioviive: {{latency}}ms"
+                "pong": "Pong!"
             },
             "play": {
                 "noInput": "Sinun pitää kertoa mitä haluat soittaa!"

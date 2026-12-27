@@ -1,399 +1,373 @@
-import fs from "node:fs";
-import { setTimeout } from "node:timers/promises";
-import {
-  type AnyVoiceChannel,
-  type Client,
-  type CommandInteraction,
-  type Guild,
-  type GuildChannel,
-  type Member,
-  type Message,
-  StageChannel,
-  VoiceChannel,
-} from "oceanic.js";
-import {
-  Connectors,
-  type LavalinkResponse,
-  type NodeOption,
-  type Player,
-  type Playlist,
-  Shoukaku,
-  type Track,
-  type TrackExceptionEvent,
-} from "shoukaku";
+import Call from "../bro/call.ts";
+import type BroClient from "../bro/client.ts";
+import type { Channel, Message, OutgoingMessage, Server, User } from "../bro/types.ts";
+import AudioPlayer from "./audioPlayer.ts";
+import { checkTools, open, resolve, type Resolved, ToolMissingError, type Track } from "./audioSource.ts";
 import { getString } from "./i18n.ts";
 import logger from "./logger.ts";
-import { formatDuration } from "./misc.ts";
+import { formatDuration, random } from "./misc.ts";
 import { getEnv } from "./runtime.ts";
+import { clean } from "./sanitize.ts";
+
+const REJOIN_WAIT_MS = 10_000;
+const MAX_SKIP_VOTES = 3;
+// One song that won't play is skipped, but more in a row means something's wrong with all of them.
+const MAX_FAILURES = 3;
 
 export type SoundPlayer = {
-  player: Player;
+  player: AudioPlayer;
+  call: Call;
+  /** A user ID. */
   host: string;
-  voiceChannel: string;
-  guild: string;
+  voiceChannel: Channel;
+  server: string;
+  /** Where the music was started from, and where updates go. */
   originalChannel: string;
   loop: boolean;
   shuffle: boolean;
   playMessage?: Message;
+  /** The track `playMessage` is about. */
+  announced?: Track;
   locale: string;
+  /** Goes up with each song, so a slow lookup for an old one can be ignored. */
+  turn: number;
+  /** Songs in a row that didn't play. */
+  failures: number;
 };
 
-export type QueueEntry = {
-  encoded: string;
-  info: Track["info"];
-};
+export type SkipVotes = { ids: Set<string>; max: number };
 
+/** All three are by server ID. */
 export const players = new Map<string, SoundPlayer>();
-export const queues = new Map<string, QueueEntry[]>();
-export const skipVotes = new Map();
+export const queues = new Map<string, Track[]>();
+export const skipVotes = new Map<string, SkipVotes>();
+
+/** Servers with a call being joined, so two people can't start two at once. */
+const joining = new Map<string, Promise<SoundPlayer>>();
+/** Servers where everyone, or the host, just left. */
+const waiting = new Set<string>();
 
 type Options = {
-  type: "classic" | "application";
-  channel: GuildChannel;
-  guild: Guild;
-  member: Member;
-  interaction?: CommandInteraction;
+  channel: Channel;
+  server: Server;
+  member: User;
   locale: string;
+  /** What an uploaded file is called. */
+  name?: string;
 };
 
-export let manager: Shoukaku;
-export let nodes = (await import("#config/servers.json", { with: { type: "json" } })).default.lava as NodeOption[];
-export let connected = false;
-
-export function connect(client: Client) {
-  if (nodes.length === 0) return true;
-  manager = new Shoukaku(new Connectors.OceanicJS(client), nodes, { moveOnDisconnect: true, resume: true });
-  manager.on("error", (node, error) => {
-    logger.error(`An error occurred on Lavalink node ${node}:`);
-    logger.error(error);
-  });
-  manager.on("debug", (node, info) => {
-    logger.debug(`Debug event from Lavalink node ${node}: ${info}`);
-  });
-  manager.once("ready", () => {
-    logger.log(`Successfully connected to ${manager.nodes.size} Lavalink node(s).`);
-    connected = true;
-  });
+/** People who count, so not bots. */
+export function listeners(client: BroClient, connection: SoundPlayer) {
+  return client.cache.inCall(connection.voiceChannel.id).filter((u) => !u.isBot);
 }
 
-export async function reload(client: Client) {
-  const json = await fs.promises.readFile(new URL("../../config/servers.json", import.meta.url), { encoding: "utf8" });
-  nodes = JSON.parse(json).lava;
-  if (!manager && connect(client)) return;
-  const activeNodes = manager.nodes;
-  const names = nodes.map((a) => a.name);
-  for (const name of activeNodes.keys()) {
-    if (!names.includes(name)) {
-      manager.removeNode(name);
-    }
-  }
-  for (const node of nodes) {
-    if (!activeNodes.has(node.name)) {
-      manager.addNode(node);
-    }
-  }
-  if (!manager.nodes.size) connected = false;
-  return manager.nodes.size;
+/** Checks again for the programs music needs. Returns the ones that are missing. */
+export async function reload() {
+  const { ffmpeg, ytdlp } = await checkTools();
+  const missing = [];
+  if (!ffmpeg) missing.push("ffmpeg");
+  if (!ytdlp) missing.push("yt-dlp");
+  return missing;
 }
 
-export async function leaveChannel(id: string) {
-  await manager.leaveVoiceChannel(id);
-}
+function join(client: BroClient, voiceChannel: Channel, options: Options): Promise<SoundPlayer> {
+  const { id } = options.server;
+  const existing = players.get(id);
+  if (existing) return Promise.resolve(existing);
+  const pending = joining.get(id);
+  if (pending) return pending;
 
-export async function play(client: Client, soundUrl: string, options: Options) {
-  if (!connected) return { content: getString("sound.notConnected", { locale: options.locale }), flags: 64 };
-  if (!manager) return { content: getString("sound.noManager", { locale: options.locale }), flags: 64 };
-  if (!options.guild) return { content: getString("guildOnly", { locale: options.locale }), flags: 64 };
-  if (!options.member.voiceState?.channelID)
-    return { content: getString("sound.noVoiceState", { locale: options.locale }), flags: 64 };
-  if (!options.guild.permissionsOf(client.user.id).has("CONNECT"))
-    return { content: getString("sound.cantJoin", { locale: options.locale }), flags: 64 };
-  const voiceChannel = await client.rest.channels
-    .get<AnyVoiceChannel>(options.member.voiceState.channelID)
-    .catch((e) => {
-      logger.warn(`Failed to get a voice channel: ${e}`);
-    });
-  if (!voiceChannel) return { content: getString("sound.cantJoin", { locale: options.locale }), flags: 64 };
-  if (!(voiceChannel instanceof VoiceChannel) && !(voiceChannel instanceof StageChannel))
-    return { content: getString("sound.notVoiceChannel", { locale: options.locale }), flags: 64 };
-  if (!voiceChannel.permissionsOf(client.user.id).has("CONNECT"))
-    return { content: getString("sound.cantJoin", { locale: options.locale }), flags: 64 };
-  const node = manager.options.nodeResolver(manager.nodes);
-  let response: LavalinkResponse | undefined;
-  try {
-    response = await node?.rest.resolve(soundUrl);
-    if (!response) return { content: `🔊 ${getString("sound.noResponse", { locale: options.locale })}`, flags: 64 };
-    if (response.loadType === "empty" || response.loadType === "error")
-      return { content: getString("sound.noSong", { locale: options.locale }), flags: 64 };
-  } catch (e) {
-    logger.error(e);
-    return { content: `🔊 ${getString("sound.serversDown", { locale: options.locale })}`, flags: 64 };
-  }
-  const oldQueue = queues.get(voiceChannel.guildID);
-  if (!response?.data || (Array.isArray(response.data) && response.data.length === 0))
-    return { content: getString("sound.noSong", { locale: options.locale }), flags: 64 };
-  const tracks: string[] = [];
-  const info: Track["info"][] = [];
-  let playlistInfo: Playlist["info"] | undefined;
-  switch (response.loadType) {
-    case "track":
-      info.push(response.data.info);
-      tracks.push(response.data.encoded);
-      break;
-    case "search":
-      info.push(response.data[0].info);
-      tracks.push(response.data[0].encoded);
-      break;
-    case "playlist":
-      playlistInfo = response.data.info;
-      for (const track of response.data.tracks) {
-        info.push(track.info);
-        tracks.push(track.encoded);
-      }
-      break;
-  }
-  const playerMeta = players.get(options.guild.id);
-  let player: Player | undefined;
-  if (manager.players.has(voiceChannel.guildID)) {
-    player = manager.players.get(voiceChannel.guildID);
-  } else if (playerMeta?.player) {
-    const storedState = manager.connections.get(options.guild.id)?.state;
-    if (storedState && storedState === 1) {
-      player = playerMeta?.player;
-    }
-  }
-  const connection =
-    player ??
-    (await manager.joinVoiceChannel({
-      guildId: voiceChannel.guildID,
-      channelId: voiceChannel.id,
-      shardId: voiceChannel.guild.shard.id,
-      deaf: true,
-    }));
-
-  const newQueue = oldQueue ?? [];
-  for (let i = 0; i < tracks.length; i++) {
-    newQueue.push({
-      encoded: tracks[i],
-      info: info[i],
-    });
-  }
-  queues.set(voiceChannel.guildID, newQueue);
-  if (oldQueue?.length) {
-    return getString("sound.addedToQueue", {
+  const start = async () => {
+    const call = new Call({ url: client.url, token: client.token, api: client.api, channelId: voiceChannel.id });
+    call.on("error", (e) => logger.warn(`Trouble with someone's connection in ${voiceChannel.name}: ${e.message}`));
+    await call.join();
+    const player = new AudioPlayer((opus) => call.sendFrame(opus));
+    const connection: SoundPlayer = {
+      player,
+      call,
+      host: options.member.id,
+      voiceChannel,
+      server: id,
+      originalChannel: options.channel.id,
+      loop: false,
+      shuffle: false,
       locale: options.locale,
-      params: {
-        name:
-          playlistInfo?.name.trim() || info[0].title?.trim() || getString("sound.blank", { locale: options.locale }),
-        type: response.loadType,
-      },
-    });
-  }
-
-  nextSong(
-    client,
-    options,
-    connection,
-    tracks[0],
-    info[0],
-    voiceChannel,
-    playerMeta?.host ?? options.member.id,
-    playerMeta?.loop ?? false,
-    playerMeta?.shuffle ?? false,
-  );
-}
-
-export async function nextSong(
-  client: Client,
-  options: Options,
-  connection: Player,
-  track: string,
-  info: Track["info"],
-  voiceChannel: VoiceChannel | StageChannel,
-  host: string,
-  loop = false,
-  shuffle = false,
-  lastTrack: string | null = null,
-) {
-  skipVotes.delete(voiceChannel.guildID);
-  let playingMessage: Message | undefined;
-  const oldPlayer = players.get(voiceChannel.guildID);
-  if (lastTrack === track && oldPlayer) {
-    playingMessage = oldPlayer.playMessage;
-  } else {
-    const content = {
-      embeds: [
-        {
-          color: 0xff0000,
-          author: {
-            name: getString("sound.nowPlaying", { locale: options.locale }),
-            iconURL: client.user.avatarURL(),
-          },
-          fields: [
-            {
-              name: `ℹ️ ${getString("sound.title", { locale: options.locale })}`,
-              value: info?.title.trim() || getString("sound.blank", { locale: options.locale }),
-            },
-            {
-              name: `🎤 ${getString("sound.artist", { locale: options.locale })}`,
-              value: info?.author.trim() || getString("sound.blank", { locale: options.locale }),
-            },
-            {
-              name: `💬 ${getString("sound.channel", { locale: options.locale })}`,
-              value: voiceChannel.name,
-            },
-            {
-              name: `🌐 ${getString("sound.node", { locale: options.locale })}`,
-              value: connection.node?.name ?? getString("sound.unknown", { locale: options.locale }),
-            },
-            {
-              name: `🔘${"▬".repeat(10)}`,
-              value: `00:00:00/${info?.isStream ? "∞" : formatDuration(info?.length ?? 0)}`,
-            },
-          ],
-        },
-      ],
+      turn: 0,
+      failures: 0,
     };
-    try {
-      if (options.interaction && Date.now() - options.interaction.createdAt.getTime() < 900000) {
-        if (lastTrack && lastTrack !== track) {
-          const followup = await options.interaction.createFollowup(content);
-          playingMessage = await followup.getMessage();
-        } else {
-          playingMessage = await options.interaction.editOriginal(content);
-          if (!playingMessage) playingMessage = await options.interaction.getOriginal();
-        }
-      } else {
-        playingMessage = await client.rest.channels.createMessage(options.channel.id, content);
-      }
-    } catch (e) {
-      logger.error(e);
-    }
-  }
-  connection.removeAllListeners("exception");
-  connection.removeAllListeners("stuck");
-  connection.removeAllListeners("end");
-  await connection.playTrack({
-    track: {
-      encoded: track,
-    },
-  });
-  players.set(voiceChannel.guildID, {
-    player: connection,
-    host,
-    guild: voiceChannel.guildID,
-    voiceChannel: voiceChannel.id,
-    originalChannel: options.channel.id,
-    loop,
-    shuffle,
-    playMessage: playingMessage,
-    locale: options.locale,
-  });
-  connection.once("exception", (exception) =>
-    errHandle(exception, client, connection, playingMessage, voiceChannel, options),
-  );
-  connection.on("stuck", async () => {
-    await connection.move();
-    await connection.resume();
-  });
-  connection.on("end", async (data) => {
-    if (data.reason === "replaced") return;
-    const player = players.get(voiceChannel.guildID);
-    let newQueue: QueueEntry[] = [];
-    if (manager.connections.has(voiceChannel.guildID)) {
-      newQueue = queues.get(voiceChannel.guildID) ?? [];
-      if (player?.loop) {
-        const shifted = newQueue.shift();
-        if (shifted) newQueue.push(shifted);
-      } else {
-        newQueue = newQueue.slice(1);
-      }
-      if (player?.shuffle && newQueue.length > 0) {
-        newQueue.unshift(newQueue.splice(Math.floor(Math.random() * newQueue.length), 1)[0]);
-      }
-      queues.set(voiceChannel.guildID, newQueue);
-    }
-    if (newQueue.length !== 0) {
-      nextSong(
-        client,
-        options,
-        connection,
-        newQueue[0].encoded,
-        newQueue[0].info,
-        voiceChannel,
-        host,
-        player?.loop,
-        player?.shuffle,
-        track,
-      );
-    } else if (getEnv("STAYVC") !== "true" && data.reason !== "stopped") {
-      await setTimeout(400);
-      players.delete(voiceChannel.guildID);
-      queues.delete(voiceChannel.guildID);
-      skipVotes.delete(voiceChannel.guildID);
-      await manager.leaveVoiceChannel(voiceChannel.guildID);
-      try {
-        const content = `🔊 ${getString("sound.endedInChannel", {
-          locale: options.locale,
-          params: {
-            channel: voiceChannel.name,
-          },
-        })}`;
-        await sendUpdate(client, options, content);
-      } catch {
-        // no-op
-      }
-    }
-    if (options.type === "classic") {
-      try {
-        if (newQueue[0].encoded !== track && playingMessage?.channel?.messages.has(playingMessage.id))
-          await playingMessage.delete();
-        if (newQueue[0].encoded !== track && player?.playMessage?.channel?.messages.has(player.playMessage.id))
-          await player.playMessage.delete();
-      } catch {
-        // no-op
-      }
-    }
-  });
+    call.on("ended", (reason) => {
+      logger.info(`Left the call in ${voiceChannel.name}: ${reason}`);
+      void endSession(client, connection);
+    });
+    player.on("end", () => {
+      connection.failures = 0;
+      void nextSong(client, connection);
+    });
+    player.on("error", (e) => void handleError(client, connection, e));
+    players.set(id, connection);
+    return connection;
+  };
+  const promise = start().finally(() => joining.delete(id));
+  joining.set(id, promise);
+  return promise;
 }
 
-async function sendUpdate(client: Client, options: Options, content: string) {
-  if (options.interaction && Date.now() - options.interaction.createdAt.getTime() < 900000) {
-    await options.interaction.createFollowup({ content });
-  } else {
-    await client.rest.channels.createMessage(options.channel.id, { content });
-  }
-}
-
-export async function errHandle(
-  exception: TrackExceptionEvent,
-  client: Client,
-  connection: Player,
-  playingMessage: Message | undefined,
-  voiceChannel: VoiceChannel | StageChannel,
+export async function play(
+  client: BroClient,
+  query: string,
   options: Options,
-) {
+): Promise<{ success: boolean; content?: string }> {
+  const string = (key: string, params?: Record<string, string>) => getString(key, { locale: options.locale, params });
+  const fail = (key: string) => ({ success: false, content: string(key) });
+
+  const voiceChannel = client.cache.voiceChannelOf(options.member.id, options.server);
+  if (!voiceChannel) return fail("sound.noVoiceState");
+
+  let found: Resolved | undefined;
   try {
-    if (playingMessage?.channel?.messages.has(playingMessage.id)) await playingMessage.delete();
-    const playMessage = players.get(voiceChannel.guildID)?.playMessage;
-    if (playMessage?.channel?.messages.has(playMessage.id)) await playMessage.delete();
-  } catch {
-    // no-op
+    found = await resolve(query, options.name);
+  } catch (e) {
+    logger.error(`Couldn't look up something to play: ${e}`);
+    return fail(e instanceof ToolMissingError ? "sound.notSetUp" : "sound.noSong");
   }
-  players.delete(voiceChannel.guildID);
-  queues.delete(voiceChannel.guildID);
-  skipVotes.delete(voiceChannel.guildID);
-  logger.error(exception);
-  await manager
-    .leaveVoiceChannel(voiceChannel.guildID)
-    .catch((e) => logger.warn(`Failed to leave voice channel: ${e}`));
-  connection.removeAllListeners("exception");
-  connection.removeAllListeners("stuck");
-  connection.removeAllListeners("end");
+  if (!found) return fail("sound.noSong");
+
+  let connection: SoundPlayer;
   try {
-    const content = `🔊 ${getString("sound.error", { locale: options.locale })}\n\`\`\`${exception.exception.cause}: ${exception.exception.message}\`\`\``;
-    await sendUpdate(client, options, content);
-  } catch {
-    // no-op
+    connection = await join(client, voiceChannel, options);
+  } catch (e) {
+    logger.error(`Couldn't join a call: ${e}`);
+    return fail("sound.cantJoin");
   }
+
+  const queue = queues.get(options.server.id) ?? [];
+  const busy = queue.length > 0;
+  queue.push(...found.tracks);
+  queues.set(options.server.id, queue);
+  if (!busy) {
+    void startSong(client, connection);
+    return { success: true };
+  }
+  return {
+    success: true,
+    content: string("sound.addedToQueue", {
+      name: found.name?.trim() || found.tracks[0].title.trim() || string("sound.blank"),
+      type: found.type === "playlist" ? "playlist" : "track",
+    }),
+  };
+}
+
+function nowPlaying(connection: SoundPlayer, track: Track): OutgoingMessage {
+  const string = (key: string) => getString(key, { locale: connection.locale });
+  return {
+    embeds: [
+      {
+        color: 0xff0000,
+        author: { name: string("sound.nowPlaying") },
+        fields: [
+          { name: `ℹ️ ${string("sound.title")}`, value: clean(track.title, [], true).trim() || string("sound.blank") },
+          {
+            name: `🎤 ${string("sound.artist")}`,
+            value: clean(track.author, [], true).trim() || string("sound.blank"),
+          },
+          { name: `💬 ${string("sound.channel")}`, value: connection.voiceChannel.name },
+          progress(connection.player.position, track),
+        ],
+      },
+    ],
+  };
+}
+
+/** The line that shows how far along a song is. */
+export function progress(position: number, track: Track) {
+  const parts = track.length ? Math.min(10, Math.floor((position / track.length) * 10)) : 0;
+  return {
+    name: `${"▬".repeat(parts)}🔘${"▬".repeat(10 - parts)}`,
+    value: `${formatDuration(position)}/${track.length ? formatDuration(track.length) : "∞"}`,
+  };
+}
+
+/** Plays whatever is first in the queue. */
+async function startSong(client: BroClient, connection: SoundPlayer) {
+  const track = queues.get(connection.server)?.[0];
+  if (!track) return;
+  const turn = ++connection.turn;
+  skipVotes.delete(connection.server);
+  try {
+    const input = await open(track);
+    if (players.get(connection.server) !== connection || connection.turn !== turn) return;
+    connection.player.play(input);
+  } catch (e) {
+    if (players.get(connection.server) !== connection || connection.turn !== turn) return;
+    await handleError(client, connection, e as Error);
+    return;
+  }
+  if (connection.announced === track) return;
+  const old = connection.playMessage;
+  connection.announced = track;
+  connection.playMessage = undefined;
+  try {
+    const message = await client.send(connection.originalChannel, nowPlaying(connection, track));
+    // It could have been stopped or skipped while that was sending.
+    if (players.get(connection.server) === connection && connection.announced === track) {
+      connection.playMessage = message;
+    } else await client.delete(message);
+  } catch (e) {
+    logger.warn(`Couldn't post what's playing: ${e}`);
+  }
+  if (old) await client.delete(old).catch(() => {});
+}
+
+/** Moves the queue along once a song is over. */
+async function nextSong(client: BroClient, connection: SoundPlayer) {
+  if (players.get(connection.server) !== connection) return;
+  const queue = queues.get(connection.server) ?? [];
+  const finished = queue.shift();
+  if (connection.loop && finished) queue.push(finished);
+  if (connection.shuffle && queue.length > 1) {
+    queue.unshift(queue.splice(Math.floor(Math.random() * queue.length), 1)[0]);
+  }
+  if (queue.length) return startSong(client, connection);
+  if (getEnv("STAYVC") !== "true") return endSession(client, connection);
+  connection.announced = undefined;
+  await deletePlayMessage(client, connection);
+}
+
+/** Skips the current song, even one that's still loading. */
+export async function skip(client: BroClient, connection: SoundPlayer) {
+  if (connection.player.playing) connection.player.skip();
+  else await nextSong(client, connection);
+}
+
+/** How many votes it takes to skip a song. */
+export function votesNeeded(client: BroClient, connection: SoundPlayer) {
+  return Math.max(1, Math.min(MAX_SKIP_VOTES, listeners(client, connection).length));
+}
+
+async function deletePlayMessage(client: BroClient, connection: SoundPlayer) {
+  const message = connection.playMessage;
+  connection.playMessage = undefined;
+  if (message) await client.delete(message).catch(() => {});
+}
+
+/** Leaves the call and forgets the queue. Returns false if that had already happened. */
+export async function leaveChannel(client: BroClient, connection: SoundPlayer) {
+  if (players.get(connection.server) !== connection) return false;
+  players.delete(connection.server);
+  queues.delete(connection.server);
+  skipVotes.delete(connection.server);
+  connection.player.destroy();
+  connection.call.leave();
+  await deletePlayMessage(client, connection);
+  return true;
+}
+
+/** Ends the music without anyone asking for it, and says so. */
+export async function endSession(client: BroClient, connection: SoundPlayer) {
+  if (!(await leaveChannel(client, connection))) return;
+  await update(
+    client,
+    connection,
+    getString("sound.endedInChannel", {
+      locale: connection.locale,
+      params: { channel: connection.voiceChannel.name },
+    }),
+  );
+}
+
+async function handleError(client: BroClient, connection: SoundPlayer, error: Error) {
+  logger.error(`Couldn't play something: ${error.stack ?? error}`);
+  if (players.get(connection.server) !== connection) return;
+  const reason = clean(error.message, [], false).slice(0, 500);
+  const content = `${getString("sound.error", { locale: connection.locale })}\n\`\`\`\n${reason}\n\`\`\``;
+
+  const queue = queues.get(connection.server) ?? [];
+  if (++connection.failures < MAX_FAILURES && queue.length > 1) {
+    // Even with the loop on, there's no point in coming back to it.
+    queue.shift();
+    await Promise.all([update(client, connection, content), startSong(client, connection)]);
+    return;
+  }
+  if (await leaveChannel(client, connection)) await update(client, connection, content);
+}
+
+async function update(client: BroClient, connection: SoundPlayer, content: string) {
+  return client.send(connection.originalChannel, { content: `🔊 ${content}` }).catch((e) => {
+    logger.warn(`Couldn't post an update about the music: ${e}`);
+  });
+}
+
+/** Waits a little for someone to come back into the call. Without a `userId`, anyone will do. */
+function waitForRejoin(client: BroClient, connection: SoundPlayer, userId?: string): Promise<User | undefined> {
+  return new Promise((done) => {
+    const check = () => {
+      const here = listeners(client, connection);
+      const user = userId ? here.find((u) => u.id === userId) : (here.find((u) => u.id === connection.host) ?? here[0]);
+      if (user) finish(user);
+    };
+    const finish = (user?: User) => {
+      clearTimeout(timer);
+      client.off("voice_join", check);
+      client.off("ready", check);
+      done(user);
+    };
+    const timer = setTimeout(finish, REJOIN_WAIT_MS);
+    client.on("voice_join", check);
+    client.on("ready", check);
+  });
+}
+
+/** Someone may have left a call the bot is playing in. Makes sure it still has a host, and people to hear it. */
+export async function checkCall(client: BroClient, connection: SoundPlayer) {
+  if (waiting.has(connection.server)) return;
+  const here = listeners(client, connection);
+  if (here.some((u) => u.id === connection.host)) return;
+
+  const string = (key: string, params?: Record<string, string>) =>
+    `🔊 ${getString(key, { locale: connection.locale, params })}`;
+  const empty = here.length === 0;
+  waiting.add(connection.server);
+  try {
+    const wasPaused = connection.player.paused;
+    if (empty) connection.player.setPaused(true);
+    const [message, returned] = await Promise.all([
+      client
+        .send(connection.originalChannel, {
+          content: string(empty ? "sound.waitingForSomeone" : "sound.waitingForHost"),
+        })
+        .catch(() => undefined),
+      waitForRejoin(client, connection, empty ? undefined : connection.host),
+    ]);
+    const forget = async () => {
+      if (message) await client.delete(message).catch(() => {});
+    };
+    // Someone stopped the music in the meantime.
+    if (players.get(connection.server) !== connection) return await forget();
+
+    const host = returned ?? random(listeners(client, connection));
+    if (!host) {
+      await forget();
+      return await endSession(client, connection);
+    }
+    if (empty && !wasPaused) connection.player.setPaused(false);
+    if (host.id === connection.host) return await forget();
+    connection.host = host.id;
+    if (message) {
+      await client
+        .edit(message, { content: string("sound.newHost", { member: `@${host.username}` }) })
+        .catch((e) => logger.warn(`Couldn't say who the new host is: ${e}`));
+    }
+  } finally {
+    waiting.delete(connection.server);
+  }
+}
+
+/** Leaves every call, for when the bot shuts down. */
+export function leaveAll() {
+  for (const { player, call } of players.values()) {
+    player.destroy();
+    call.leave();
+  }
+  players.clear();
+  queues.clear();
 }

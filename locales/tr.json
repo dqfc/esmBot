@@ -7,7 +7,6 @@
             "dog": "Rastgele bir köpek resmi gönderir",
             "avatar": "Bir kullanıcının avatar'ını gösterir",
             "base64": "Bir Base64 dizesini encode veya decode eder",
-            "command": "Bir sunucuda, klasik komutları aktif/pasif hale getirir (eğik çizgi komutları için sunucu ayarları)",
             "count": "Kaç defa command komutunun kullandığını gösterir",
             "donate": "esmBot'un geliştirilmesine nasıl destek olabileceğinizle ilgili daha fazla bilgi edinin",
             "help": "Komut listesini gösterir",
@@ -16,7 +15,6 @@
             "lengthen": "Kısa bir URL'i uzatır",
             "sonic": "Sonic konuşma balonu resmi oluşturur",
             "banner": "Bir kullanıcının profil kapağını gösterir",
-            "channel": "Bir kanalda, klasik komutları aktif/pasif hale getirir (eğik çizgi komutları için sunucu ayarları)",
             "eval": "JavaScript kodu çalıştırır",
             "exec": "Bir shell komutu çalıştırır"
         }

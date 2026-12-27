@@ -1,33 +1,23 @@
 import { readdir } from "node:fs/promises";
 import { relative, resolve } from "node:path";
-import {
-  type ApplicationCommandOptions,
-  type Client,
-  type CombinedApplicationCommandOption,
-  Constants,
-  type CreateApplicationCommandOptions,
-  type CreateGuildApplicationCommandOptions,
-} from "oceanic.js";
 import Command from "#cmd-classes/command.js";
 import commandConfig from "#config/commands.json" with { type: "json" };
-import { aliases, categories, commands, messageCommands, paths, userCommands } from "./collections.ts";
-import { getAllLocalizations } from "./i18n.ts";
+import type BroClient from "../bro/client.ts";
+import type { BotCommand } from "../bro/types.ts";
+import { aliases, categories, commands, paths } from "./collections.ts";
+import { getString } from "./i18n.ts";
 import { log } from "./logger.ts";
-import { getEnv } from "./runtime.ts";
-import type {
-  CommandFlag,
-  CommandFlagType,
-  CommandsConfig,
-  ExtCommand,
-  ExtendedCommandOptions,
-  Param,
-} from "./types.ts";
+import { describeArguments, isPositional } from "./parseCommand.ts";
+import type { CommandFlag, CommandsConfig, ExtCommand, Param } from "./types.ts";
+
+const MAX_SUGGESTIONS = 50;
+const MAX_SUGGESTION_LENGTH = 100;
 
 let queryValue = 0;
 
 const cmdPath = resolve(import.meta.dirname, "..", "..", "commands");
 
-const blacklist = (commandConfig as CommandsConfig).blacklist;
+const { blacklist, suggested } = commandConfig as CommandsConfig;
 
 /**
  * Load a command into memory.
@@ -45,21 +35,13 @@ export async function load(command: string): Promise<
 
   const relPath = relative(cmdPath, command);
   const commandArray = relPath.split("/");
-  let commandName = commandArray.at(-1)!.split(".")[0];
+  const commandName = commandArray.at(-1)!.split(".")[0];
   const category = commandArray[0];
   const subPath = commandArray.slice(1, -1);
 
   if (!(props?.prototype instanceof Command)) {
     log("warn", `Command ${command} is invalid, skipping...`);
     return;
-  }
-
-  if (category === "message" || category === "user") {
-    const nameStringArray = commandName.split("-");
-    for (const index of nameStringArray.keys()) {
-      nameStringArray[index] = nameStringArray[index].charAt(0).toUpperCase() + nameStringArray[index].slice(1);
-    }
-    commandName = nameStringArray.join(" ");
   }
 
   let fullCommandName = commandName;
@@ -73,60 +55,39 @@ export async function load(command: string): Promise<
   props.init();
   props.baseCommand = false;
   props.category = category;
-  props.type = Constants.ApplicationCommandTypes.CHAT_INPUT;
   props.params = parseFlags(props.flags);
-  props.flags = extendFlags(props.flags, fullCommandName);
 
   paths.set(fullCommandName, command);
 
-  if (category === "message") {
-    messageCommands.set(fullCommandName, props);
-    props.type = Constants.ApplicationCommandTypes.MESSAGE;
-  } else if (category === "user") {
-    userCommands.set(fullCommandName, props);
-    props.type = Constants.ApplicationCommandTypes.USER;
-  } else {
-    const subdir = relPath.split(".")[0];
-    const resolved = resolve(cmdPath, subdir);
+  const subdir = relPath.split(".")[0];
+  const resolved = resolve(cmdPath, subdir);
 
-    let files;
-    try {
-      files = await readdir(resolved, {
-        withFileTypes: true,
-      });
-    } catch {
-      log("debug", `Could not find subcommand dir at ${resolved}`);
-    }
-
-    if (files) {
-      props.baseCommand = true;
-      props.flags = [];
-      for (const file of files) {
-        if (!file.isFile()) continue;
-        const sub = await load(resolve(resolved, file.name));
-        if (!sub) continue;
-
-        const split = sub.name.split(" ");
-        const subName = split.at(-1)!;
-
-        const hasSubCommands = sub.props.flags.some(
-          (v) => v.type === Constants.ApplicationCommandOptionTypes.SUB_COMMAND,
-        );
-        props.flags.push({
-          name: subName,
-          nameLocalizations: getAllLocalizations(`commands.flagNames.${fullCommandName}.${subName}`),
-          type: hasSubCommands
-            ? Constants.ApplicationCommandOptionTypes.SUB_COMMAND_GROUP
-            : Constants.ApplicationCommandOptionTypes.SUB_COMMAND,
-          description: sub.props.description,
-          descriptionLocalizations: getAllLocalizations(`commands.flags.${fullCommandName}.${subName}`),
-          options: sub.props.flags as CombinedApplicationCommandOption[],
-        });
-      }
-    }
-
-    commands.set(fullCommandName, props);
+  let files;
+  try {
+    files = await readdir(resolved, {
+      withFileTypes: true,
+    });
+  } catch {
+    log("debug", `Could not find subcommand dir at ${resolved}`);
   }
+
+  if (files) {
+    props.baseCommand = true;
+    props.flags = [];
+    for (const file of files) {
+      if (!file.isFile()) continue;
+      const sub = await load(resolve(resolved, file.name));
+      if (!sub) continue;
+      props.flags.push({
+        name: sub.name.split(" ").at(-1)!,
+        type: "subcommand",
+        description: sub.props.description,
+        options: sub.props.flags,
+      });
+    }
+  }
+
+  commands.set(fullCommandName, props);
 
   const categoryCommands = categories.get(category) ?? new Set<string>();
   categoryCommands.add(fullCommandName);
@@ -145,119 +106,58 @@ export async function load(command: string): Promise<
   };
 }
 
-export const flagMap: Array<CommandFlagType | null> = [
-  null,
-  null,
-  null,
-  "string",
-  "integer",
-  "boolean",
-  "user",
-  "channel",
-  "role",
-  "mentionable",
-  "number",
-  "attachment",
-];
-
-export function convFlagType(type: CommandFlag["type"]): Constants.ApplicationCommandOptionTypes {
-  if (typeof type === "number") return type;
-  return flagMap.indexOf(type);
-}
-
 /**
  * Convert command flags to params
  */
 function parseFlags(flags: CommandFlag[]) {
   const params: Param[] = [];
   for (const flag of flags) {
-    const convedType = convFlagType(flag.type);
-    if (convedType < 0) throw new Error(`Invalid flag type on ${flag.name}`);
-    flag.type = convedType;
-    if (
-      flag.type === Constants.ApplicationCommandOptionTypes.SUB_COMMAND ||
-      flag.type === Constants.ApplicationCommandOptionTypes.SUB_COMMAND_GROUP
-    ) {
-      const sub = { name: flag.name, desc: flag.description, params: [] as Param[] };
-      if (flag.options) sub.params = parseFlags(flag.options);
-      params.push(sub);
-    } else {
-      if (!flag.classic) continue;
-      params.push(`${flag.required ? "[" : "{"}${flag.name}${flag.required ? "]" : "}"}`);
+    if (flag.type === "subcommand") {
+      params.push({ name: flag.name, desc: flag.description, params: parseFlags(flag.options ?? []) });
+    } else if (isPositional(flag)) {
+      params.push(flag.required ? `<${flag.name}>` : `[${flag.name}]`);
     }
   }
   return params;
 }
 
-function extendFlags(flags: CommandFlag[], name: string) {
-  const outFlags: ExtendedCommandOptions[] = [];
-  for (const flag of flags) {
-    if (!flag.nameLocalizations)
-      flag.nameLocalizations = getAllLocalizations(`commands.flagNames.${name}.${flag.name}`);
-    if (!flag.descriptionLocalizations)
-      flag.descriptionLocalizations = getAllLocalizations(`commands.flags.${name}.${flag.name}`);
-    const convedType = convFlagType(flag.type);
-    if (convedType < 0) throw new Error(`Invalid flag type on ${flag.name}`);
-    flag.type = convedType;
-    if (
-      (flag.type === Constants.ApplicationCommandOptionTypes.SUB_COMMAND ||
-        flag.type === Constants.ApplicationCommandOptionTypes.SUB_COMMAND_GROUP) &&
-      flag.options
-    ) {
-      const nameWithFlag = `${name} ${flag.name}`;
-      extendFlags(flag.options, nameWithFlag);
-    }
-    outFlags.push(flag as ExtendedCommandOptions);
-  }
-  return outFlags;
+function clip(text: string) {
+  return text.length > MAX_SUGGESTION_LENGTH ? `${text.slice(0, MAX_SUGGESTION_LENGTH - 1)}…` : text;
 }
 
-export function update() {
-  const commandArray: CreateApplicationCommandOptions[] = [];
-  const privateCommandArray: CreateApplicationCommandOptions[] = [];
-  const merged = new Map([...commands, ...messageCommands, ...userCommands]);
-  for (const [name, cmd] of merged) {
-    // skip slash commands with spaces in the title
-    if (cmd.type === Constants.ApplicationCommandTypes.CHAT_INPUT && name.includes(" ")) continue;
-    if (cmd.type === Constants.ApplicationCommandTypes.MESSAGE || cmd.type === Constants.ApplicationCommandTypes.USER) {
-      (cmd.adminOnly ? privateCommandArray : commandArray).push({
-        name: name,
-        nameLocalizations: getAllLocalizations(`commands.names.${name}`),
-        type: cmd.type,
-        integrationTypes: [0, cmd.userAllowed ? 1 : null].filter((v) => v !== null),
-        contexts: [0, cmd.directAllowed ? 1 : null, 2].filter((v) => v !== null),
-      });
-    } else if (cmd.slashAllowed) {
-      (cmd.adminOnly ? privateCommandArray : commandArray).push({
-        name,
-        nameLocalizations: getAllLocalizations(`commands.names.${name}`),
-        type: cmd.type.valueOf(),
-        description: cmd.description,
-        descriptionLocalizations: getAllLocalizations(`commands.descriptions.${name}`),
-        options: cmd.flags as ApplicationCommandOptions[],
-        integrationTypes: [0, cmd.userAllowed ? 1 : null].filter((v) => v !== null),
-        contexts: [0, cmd.directAllowed ? 1 : null, 2].filter((v) => v !== null),
-      });
+/** The list Bro app shows people while they type a slash. */
+export function getSuggestions(): BotCommand[] {
+  const list: BotCommand[] = [];
+  for (const name of new Set(suggested)) {
+    const fullName = aliases.get(name) ?? name;
+    const command = commands.get(fullName);
+    if (!command) {
+      if (!blacklist.includes(name)) log("warn", `Can't suggest "${name}", because there's no such command.`);
+      continue;
     }
+    if (command.adminOnly) {
+      log("warn", `"${name}" is only for the bot's owner, so it won't be suggested to everyone.`);
+      continue;
+    }
+    list.push({
+      name,
+      usage: clip(describeArguments(command.flags)),
+      description: clip(
+        getString(`commands.descriptions.${fullName}`, { returnNull: true }) ??
+          getString(`commands.flags.${fullName.split(" ").slice(0, -1).join(" ")}.${fullName.split(" ").at(-1)}`, {
+            returnNull: true,
+          }) ??
+          command.description,
+      ),
+    });
   }
-  return {
-    main: commandArray,
-    private: privateCommandArray,
-  };
+  if (list.length > MAX_SUGGESTIONS) {
+    log("warn", `Bro app only takes ${MAX_SUGGESTIONS} suggested commands, so the last ones were left out.`);
+  }
+  return list.slice(0, MAX_SUGGESTIONS);
 }
 
-export async function send(bot: Client) {
-  const commandArray = update();
-  log("info", "Sending application command data to Discord...");
-  let cmdArray = commandArray.main;
-  const adminServer = getEnv("ADMIN_SERVER");
-  if (adminServer) {
-    await bot.application.bulkEditGuildCommands(
-      adminServer,
-      commandArray.private as CreateGuildApplicationCommandOptions[],
-    );
-  } else {
-    cmdArray = [...commandArray.main, ...commandArray.private];
-  }
-  await bot.application.bulkEditGlobalCommands(cmdArray);
+export async function sendSuggestions(client: BroClient) {
+  log("info", "Sending the list of commands to Bro app...");
+  await client.api.setCommands(commandConfig.types.application ? getSuggestions() : []);
 }

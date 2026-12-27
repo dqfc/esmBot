@@ -1,7 +1,7 @@
 site_name: esmBot
 docs_dir: docs/
-repo_name: "esmBot/esmBot"
-repo_url: "https://github.com/esmBot/esmBot"
+repo_name: "dqfc/esmBot"
+repo_url: "https://github.com/dqfc/esmBot"
 copyright: Copyright &copy; 2018 - 2026 <a href="https://essem.space">Essem</a>
 nav:
   - Home: index.md
@@ -11,6 +11,7 @@ nav:
   - runtimes.md
   - containers.md
   - postgresql.md
+  - Porting notes: porting.md
 markdown_extensions:
   - def_list
   - attr_list

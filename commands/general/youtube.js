@@ -7,7 +7,7 @@ import serversConfig from "#utils/servers.js";
 
 class YouTubeCommand extends PaginationMixin(Command) {
   async run() {
-    const query = this.getOptionString("query") ?? this.args.join(" ");
+    const query = this.getOptionString("query") ?? this.text;
     this.success = false;
     if (!query || !query.trim()) return this.getString("commands.responses.youtube.noInput");
     await this.acknowledge();

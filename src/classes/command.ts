@@ -1,141 +1,105 @@
-import type { ServerResponse } from "node:http";
-import {
-  type AllowedMentions,
-  type AnyTextableChannel,
-  type Attachment,
-  type Client,
-  type CommandInteraction,
-  Constants,
-  type CreateMessageOptions,
-  type Guild,
-  type InteractionContent,
-  type Locale,
-  type Member,
-  type Message,
-  type MessageReference,
-  Permission,
-  type Role,
-  TextableChannel,
-  type Uncached,
-  type User,
-} from "oceanic.js";
+import { Buffer } from "node:buffer";
 import { getString } from "#utils/i18n.js";
+import { findUser, isOwner } from "#utils/mentions.js";
+import {
+  describeArguments,
+  type OptionValue,
+  type ParsedCommand,
+  requiredArguments,
+  unquote,
+} from "#utils/parseCommand.js";
 import { getEnv } from "#utils/runtime.js";
-import { cleanInteraction, cleanMessage } from "#utils/sanitize.js";
-import type { CommandFlag, CommandType } from "#utils/types.js";
+import { cleanMessage } from "#utils/sanitize.js";
+import type { CommandFlag } from "#utils/types.js";
+import type BroClient from "../bro/client.ts";
+import { MAX_CONTENT } from "../bro/convert.ts";
+import type { Attachment, Channel, Member, Message, OutgoingMessage, Server, User } from "../bro/types.ts";
 import type { DatabasePlugin } from "../database.ts";
 
-type CommandOptionsClassic = {
-  type: "classic";
+export type CommandOptions = {
   cmdName: string;
-  args: string[];
-  message: Message<Uncached | AnyTextableChannel>;
-  content: string;
-  specialArgs: {
-    [key: string]: string | boolean | number;
-  };
-  locale?: Locale;
+  message: Message;
+  channel: Channel;
+  author: User;
+  parsed: ParsedCommand;
+  /** What to write in front of a command when showing how to use it. */
+  prefix: string;
 };
 
-type CommandOptionsApplication = {
-  type: "application";
-  interaction: CommandInteraction;
-  res?: ServerResponse;
-};
-
-export type CommandOptions = CommandOptionsClassic | CommandOptionsApplication;
+const MAILBOX = "📬";
 
 class Command {
-  client: Client;
+  client: BroClient;
   origOptions: CommandOptions;
-  type: CommandType;
   success: boolean;
-  args: string[];
-  locale: Locale;
+  locale: string;
   cmdName: string;
-  author: User;
-  permissions: Permission;
-  memberPermissions: Permission;
+  prefix: string;
 
   database?: DatabasePlugin;
-  message?: Message;
-  interaction?: CommandInteraction;
-  channel: AnyTextableChannel | ({ guildID?: string } & Uncached);
-  guild: Guild | null;
-  member?: Member | null;
-  content?: string;
-  reference?: { messageReference: MessageReference; allowedMentions: AllowedMentions };
-  res?: ServerResponse;
-  private options?: { [key: string]: string | number | boolean } | null;
+  message: Message;
+  channel: Channel;
+  /** Missing in direct messages and group chats. */
+  server: Server | null;
+  /** The author's place in the server. */
+  member: Member | null;
+  author: User;
 
-  constructor(client: Client, database: DatabasePlugin | undefined, options: CommandOptions) {
+  /** The words after the command. Something in quotes is one word. */
+  args: string[];
+  /** Everything after the command as one text, without options. */
+  text: string;
+  options: Record<string, OptionValue>;
+
+  constructor(client: BroClient, database: DatabasePlugin | undefined, options: CommandOptions) {
     this.client = client;
     this.database = database;
     this.origOptions = options;
-    this.type = options.type;
     this.success = true;
-    if (options.type === "classic") {
-      this.message = options.message;
-      this.args = options.args;
-      this.locale = options.locale ?? (getEnv("LOCALE") as Locale) ?? "en-US";
-      this.cmdName = options.cmdName;
-      this.channel = options.message.channel ?? {
-        id: options.message.channelID,
-        guildID: options.message.guildID ?? undefined,
-      };
-      this.guild = options.message.guild;
-      this.author = options.message.author;
-      this.member = options.message.member;
-      if (this.channel instanceof TextableChannel && (!this.guild || this.guild.roles.size !== 0)) {
-        this.permissions = this.channel.permissionsOf(client.user.id);
-      } else {
-        this.permissions = new Permission(Constants.AllPermissions);
-      }
-      this.memberPermissions = this.member?.permissions ?? new Permission(Constants.AllPermissions);
-      this.content = options.content;
-      this.options = options.specialArgs;
-      this.reference = {
-        messageReference: {
-          channelID: this.message.channelID,
-          messageID: this.message.id,
-          guildID: this.message.guildID ?? undefined,
-          failIfNotExists: false,
-        },
-        allowedMentions: {
-          repliedUser: false,
-        },
-      };
-    } else {
-      this.res = options.res;
-      this.interaction = options.interaction;
-      this.locale = options.interaction.locale as Locale;
-      this.cmdName = options.interaction.data.options.raw.some((v) => v.type === 1 || v.type === 2)
-        ? `${options.interaction.data.name} ${options.interaction.data.options.getSubCommand(true).join(" ")}`
-        : options.interaction.data.name;
-      this.args = [];
-      this.channel = options.interaction.channel ?? {
-        id: options.interaction.channelID,
-        guildID: options.interaction.guildID ?? undefined,
-      };
-      if (
-        !options.interaction.authorizingIntegrationOwners ||
-        options.interaction.authorizingIntegrationOwners[0] !== undefined
-      ) {
-        this.guild = options.interaction.guild;
-      } else {
-        this.guild = null;
-      }
-      this.author = options.interaction.user;
-      this.member = options.interaction.member;
-      this.permissions = options.interaction.appPermissions;
-      this.memberPermissions = options.interaction.memberPermissions ?? new Permission(Constants.AllPermissions);
-    }
+    this.locale = getEnv("LOCALE") || "en-US";
+    this.cmdName = options.cmdName;
+    this.prefix = options.prefix;
+    this.message = options.message;
+    this.channel = options.channel;
+    this.author = options.author;
+    this.server = client.cache.serverOf(options.channel.id) ?? null;
+    this.member = this.server?.members.find((m) => m.userId === this.author.id) ?? null;
+    this.args = options.parsed.args;
+    this.text = options.parsed.text;
+    this.options = options.parsed.options;
+  }
+
+  /** Whether the author runs the server they're in. Bro app only has owners, admins and members. */
+  get isAdmin() {
+    return this.member?.role === "owner" || this.member?.role === "admin";
+  }
+
+  /** Whether the author runs this bot. */
+  get isOwner() {
+    return isOwner(this.author);
+  }
+
+  /** Whether something the command needs wasn't given. */
+  get missingArguments() {
+    return this.args.length < requiredArguments((this.constructor as typeof Command).flags);
+  }
+
+  /** A line that shows how to write this command. */
+  get usage() {
+    const { flags } = this.constructor as typeof Command;
+    const base = this.cmdName.split(" ")[0];
+    return this.getString("usage.usage", {
+      params: {
+        usage: `${this.prefix}${this.cmdName} ${describeArguments(flags)}`.trim(),
+        help: `${this.prefix}help ${base === this.cmdName ? base : this.cmdName}`,
+      },
+    });
   }
 
   /**
    * The main command function.
    */
-  async run(): Promise<string | InteractionContent | CreateMessageOptions | undefined> {
+  async run(): Promise<string | OutgoingMessage | undefined> {
     this.success = false;
     return this.getString(`commands.responses.${this.cmdName}.invalid`);
   }
@@ -146,75 +110,29 @@ class Command {
   async finalize(_res?: Message) {}
 
   /**
-   * Replies to the message or interaction that invoked the command.
+   * Replies to the message that invoked the command. Something ephemeral goes to a direct message
+   * instead, since Bro app can't show a message to just one person in a channel.
    */
-  async reply(
-    content: InteractionContent | CreateMessageOptions,
-    options: { ephemeral?: boolean; mention?: boolean } = {},
-  ): Promise<Message> {
-    if (this.interaction) {
-      let res;
-      if (this.interaction.acknowledged) {
-        res = await this.interaction.createFollowup({
-          flags: options.ephemeral ? 64 : 0,
-          ...(content as InteractionContent),
-        });
-      } else if (this.res && !this.res.writableEnded && !content.files) {
-        // TODO: figure out a method to send files as an HTTP interaction response
-        this.res.setHeader("Content-Type", "application/json");
-        this.res.end(
-          JSON.stringify({
-            type: 4,
-            data: {
-              flags: options.ephemeral ? 64 : 0,
-              ...(content as InteractionContent),
-              components: content.components ? this.client.util.componentsToRaw(content.components) : undefined,
-              embeds: content.embeds ? this.client.util.embedsToRaw(content.embeds) : undefined,
-            },
-          }),
-        );
-        this.interaction.acknowledged = true;
-      } else {
-        res = await this.interaction.createMessage({
-          flags: options.ephemeral ? 64 : 0,
-          ...(content as InteractionContent),
-        });
+  async reply(message: OutgoingMessage, options: { ephemeral?: boolean } = {}): Promise<Message> {
+    if (message.content && message.content.length > MAX_CONTENT) {
+      const file = { name: "result.txt", contents: Buffer.from(message.content) };
+      message = { ...message, content: this.getString("tooLarge"), files: [...(message.files ?? []), file] };
+    }
+    if (options.ephemeral && (this.channel.type !== "dm" || this.channel.group)) {
+      try {
+        const sent = await this.client.sendDm(this.author.id, message);
+        await this.client.react(this.message, MAILBOX).catch(() => {});
+        return sent;
+      } catch {
+        // They can't be reached there, so here will have to do.
       }
-      return res?.getMessage() ?? this.interaction.getOriginal();
     }
-    if (this.message && this.reference) {
-      return this.client.rest.channels.createMessage(this.message.channelID, {
-        ...(content as CreateMessageOptions),
-        ...this.reference,
-        allowedMentions: { repliedUser: options.mention ?? false },
-      });
-    }
-    throw Error("Unknown command type");
+    return this.client.send(this.message.channelId, message, this.message.id);
   }
 
+  /** Shows that the bot is busy. */
   async acknowledge() {
-    if (this.type === "classic" && this.message) {
-      await this.client.rest.channels.sendTyping(this.message.channelID);
-    } else if (this.interaction && !this.interaction.acknowledged) {
-      const flags =
-        (this.constructor as typeof Command).ephemeral || this.interaction.data.options.getBoolean("ephemeral", false)
-          ? 64
-          : undefined;
-      if (this.res && !this.res.writableEnded) {
-        this.res.setHeader("Content-Type", "application/json");
-        this.res.end(
-          JSON.stringify({
-            type: 5,
-            data: {
-              flags,
-            },
-          }),
-        );
-        this.interaction.acknowledged = true;
-      } else {
-        await this.interaction.defer(flags);
-      }
-    }
+    this.client.typing(this.message.channelId);
   }
 
   getString(key: string, params?: { returnNull?: false; params?: { [key: string]: string } }): string;
@@ -227,131 +145,62 @@ class Command {
     });
   }
 
-  getOption(key: string, type: Constants.ApplicationCommandOptionTypes, defaultArg?: boolean) {
+  /** Everything after the first `count` words, with its spacing and line breaks. */
+  textAfter(count: number) {
+    const { ends, text } = this.origOptions.parsed;
+    return unquote(text.slice(ends[count - 1] ?? text.length).trim());
+  }
+
+  // For all of these, `defaultArg` means it can also be written without its name.
+
+  getOption(key: string, type: CommandFlag["type"], defaultArg?: boolean) {
     switch (type) {
-      case Constants.ApplicationCommandOptionTypes.STRING:
-        return this.getOptionString(key, defaultArg);
-      case Constants.ApplicationCommandOptionTypes.BOOLEAN:
-        return this.getOptionBoolean(key, defaultArg);
-      case Constants.ApplicationCommandOptionTypes.NUMBER:
-        return this.getOptionNumber(key, defaultArg);
-      case Constants.ApplicationCommandOptionTypes.INTEGER:
-        return this.getOptionInteger(key, defaultArg);
-      case Constants.ApplicationCommandOptionTypes.USER:
+      case "boolean":
+        return this.getOptionBoolean(key);
+      case "number":
+      case "integer":
+        return this.getOptionNumber(key);
+      case "user":
         return this.getOptionUser(key, defaultArg);
-      case Constants.ApplicationCommandOptionTypes.ATTACHMENT:
-        return this.getOptionAttachment(key);
+      case "attachment":
+        return this.getOptionAttachment();
+      default:
+        return this.getOptionString(key, defaultArg);
     }
   }
 
   getOptionString(key: string, defaultArg?: boolean): string | undefined {
-    if (this.type === "classic") {
-      return defaultArg ? this.args.join(" ").trim() : (this.options?.[key] as string);
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getString(key);
-    }
-    throw Error("Unknown command type");
+    const option = this.options[key];
+    if (option !== undefined) return String(option);
+    return (defaultArg && this.text) || undefined;
   }
 
-  getOptionBoolean(key: string, defaultArg?: boolean): boolean | undefined {
-    if (this.type === "classic") {
-      const option = defaultArg ? this.args.join(" ").trim() : this.options?.[key];
-      if (option) return !!option;
-      else return;
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getBoolean(key);
-    }
-    throw Error("Unknown command type");
+  getOptionBoolean(key: string): boolean | undefined {
+    const option = this.options[key];
+    return option === undefined ? undefined : !!option;
   }
 
-  private clampClassicOption(key: string, value: number) {
-    if (!Number.isFinite(value)) return Number.NaN;
-    const flag = (this.constructor as typeof Command).flags.find((f) => f.name === key);
-    if (flag?.minValue !== undefined) value = Math.max(flag.minValue, value);
-    if (flag?.maxValue !== undefined) value = Math.min(flag.maxValue, value);
-    return value;
+  getOptionNumber(key: string): number | undefined {
+    const option = this.options[key];
+    return typeof option === "number" ? option : undefined;
   }
 
-  getOptionNumber(key: string, defaultArg?: boolean): number | undefined {
-    if (this.type === "classic") {
-      return this.clampClassicOption(
-        key,
-        Number.parseFloat((defaultArg ? this.args.join(" ").trim() : this.options?.[key]) as string),
-      );
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getNumber(key);
-    }
-    throw Error("Unknown command type");
-  }
-
-  getOptionInteger(key: string, defaultArg?: boolean): number | undefined {
-    if (this.type === "classic") {
-      return this.clampClassicOption(
-        key,
-        Number.parseInt((defaultArg ? this.args.join(" ").trim() : this.options?.[key]) as string),
-      );
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getInteger(key);
-    }
-    throw Error("Unknown command type");
+  getOptionInteger(key: string): number | undefined {
+    return this.getOptionNumber(key);
   }
 
   getOptionUser(key: string, defaultArg?: boolean): User | undefined {
-    if (this.type === "classic") {
-      const id = defaultArg ? this.args.join(" ").trim() : this.options?.[key];
-      return this.client.users.get(id as string);
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getUser(key);
-    }
-    throw Error("Unknown command type");
+    const query = this.getOptionString(key, defaultArg);
+    return query ? findUser(this.client, query, this.server) : undefined;
   }
 
-  getOptionMember(key: string, defaultArg?: boolean): Member | undefined {
-    if (this.type === "classic") {
-      const id = defaultArg ? this.args.join(" ").trim() : this.options?.[key];
-      return this.guild?.members.get(id as string);
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getMember(key);
-    }
-    throw Error("Unknown command type");
+  getOptionAttachment(): Attachment | undefined {
+    return this.message.attachments[0];
   }
 
-  getOptionRole(key: string, defaultArg?: boolean): Role | undefined {
-    if (this.type === "classic") {
-      const id = defaultArg ? this.args.join(" ").trim() : this.options?.[key];
-      return this.guild?.roles.get(id as string);
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getRole(key);
-    }
-    throw Error("Unknown command type");
-  }
-
-  // Note: the key is unused in a classic command context.
-  getOptionAttachment(key: string): Attachment | undefined {
-    if (this.type === "classic") {
-      return this.message?.attachments.first();
-    }
-    if (this.type === "application") {
-      return this.interaction?.data.options.getAttachment(key);
-    }
-    throw Error("Unknown command type");
-  }
-
+  /** Prepares text for an image. */
   clean(text: string) {
-    if (this.message) {
-      return cleanMessage(this.message, text);
-    }
-    if (this.interaction) {
-      return cleanInteraction(this.interaction, text);
-    }
-    throw Error("Unknown command type");
+    return cleanMessage(this.client, this.message, text);
   }
 
   static init() {
@@ -361,12 +210,13 @@ class Command {
   static description = "No description found";
   static aliases: string[] = [];
   static flags: CommandFlag[] = [];
+  /** Answers in a direct message instead of the channel. */
   static ephemeral = false;
   static dbRequired = false;
-  static slashAllowed = true;
   static directAllowed = true;
-  static userAllowed = true;
   static adminOnly = false;
+  /** Gets everything after the command exactly as it was written, options and quotes included. */
+  static rawArgs = false;
 }
 
 export default Command;

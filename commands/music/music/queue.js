@@ -5,12 +5,10 @@ import { formatDuration } from "#utils/misc.js";
 class MusicQueueCommand extends PaginationMixin(MusicCommand) {
   async run() {
     this.success = false;
-    if (!this.guild) return this.getString("guildOnly");
-    if (!this.member?.voiceState) return this.getString("sound.noVoiceState");
-    if (!this.guild.voiceStates.get(this.client.user.id)?.channelID) return this.getString("sound.notInVoice");
-    if (!this.permissions.has("EMBED_LINKS")) return this.getString("permissions.noEmbedLinks");
+    if (!this.server) return this.getString("guildOnly");
+    if (!this.inVoice) return this.getString("sound.noVoiceState");
     const player = this.connection;
-    if (!player) return this.getString("sound.noConnection");
+    if (!player) return this.getString("sound.notInVoice");
     const trackList = [];
     const tracks = this.queue;
     const firstTrack = tracks[0];
@@ -18,7 +16,7 @@ class MusicQueueCommand extends PaginationMixin(MusicCommand) {
     for (const [i, track] of tracks.entries()) {
       if (i === 0) continue;
       trackList.push(
-        `${i + 1}. ${track.info.author || this.getString("sound.blank")} - **${track.info.title || this.getString("sound.blank")}** (${track.info.isStream ? "∞" : formatDuration(track.info.length)})`,
+        `${i + 1}. ${track.author || this.getString("sound.blank")} - **${track.title || this.getString("sound.blank")}** (${track.length ? formatDuration(track.length) : "∞"})`,
       );
     }
     const pageSize = 5;
@@ -36,7 +34,6 @@ class MusicQueueCommand extends PaginationMixin(MusicCommand) {
           {
             author: {
               name: this.getString("sound.queue"),
-              iconURL: this.client.user.avatarURL(),
             },
             color: 0xff0000,
             footer: {
@@ -50,15 +47,11 @@ class MusicQueueCommand extends PaginationMixin(MusicCommand) {
             fields: [
               {
                 name: `🎶 ${this.getString("sound.nowPlaying")}`,
-                value: `${firstTrack.info.author || this.getString("sound.blank")} - **${firstTrack.info.title || this.getString("sound.blank")}** (${firstTrack.info.isStream ? "∞" : formatDuration(firstTrack.info.length)})`,
+                value: `${firstTrack.author || this.getString("sound.blank")} - **${firstTrack.title || this.getString("sound.blank")}** (${firstTrack.length ? formatDuration(firstTrack.length) : "∞"})`,
               },
               {
                 name: `🔁 ${this.getString("sound.looping")}`,
                 value: player.loop ? this.getString("sound.yes") : this.getString("sound.no"),
-              },
-              {
-                name: `🌐 ${this.getString("sound.node")}`,
-                value: player.player.node ? player.player.node.name : this.getString("sound.unknown"),
               },
               {
                 name: `🗒️ ${this.getString("sound.queue")}`,

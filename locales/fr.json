@@ -16,13 +16,10 @@
             "image": "Recherche une image sur internet",
             "info": "Informations et crédits sur moi",
             "lengthen": "Allonge une URL courte",
-            "ping": "Ping les serveurs de Discord",
             "prefix": "Vérifie/modifie le préfixe du serveur",
             "reload": "Recharge une commande",
             "restart": "Redémarre-moi",
-            "soundreload": "Tente de se reconnecter à tous les nœuds Lavalink disponibles",
             "stats": "Obtient quelques statistiques sur moi",
-            "sticker": "Obtient l'image d'un sticker",
             "youtube": "Recherche sur YouTube",
             "blur": "Floute une image",
             "bounce": "Fait rebondir une image",
@@ -61,9 +58,7 @@
             "wall": "Crée un mur à partir d'une image",
             "whisper": "Ajoute une caption au style \"Whisper\" sur une image",
             "woow": "Miroir le haut d'une image vers le bas",
-            "Select Image": "Aucune description trouvée",
             "music": "Contrôle la lecture de la musique",
-            "snowflake": "Convertit un identifiant snowflake de Discord en timestamp",
             "eval": "Execute un script en JavaScript",
             "caption": "Ajoute une caption à une image",
             "gamexplain": "Encadre l'image dans une miniature GameXplain",
@@ -83,9 +78,7 @@
             "spotify": "Ajoute un Spotify \"This is\" au dessus",
             "wide": "Étire une image jusqu'à 19 fois sa largeur",
             "uncanny": "Crée une image de M. Incroyable devient étrange (séparer les textes gauches/droite par une virgule)",
-            "channel": "Active/désactive les commandes classiques dans un salon (utilisez les paramètres serveur)",
             "fade": "Image enchargée",
-            "command": "Active/déactive une commande classique pour un serveur (utilisez les paramètres du serveur pour les commandes slash).",
             "hue": "L’image est chargée",
             "slide": "Fait déplacer une image dans une direction",
             "tags": "La commande de tags principale. Pour plus d'informations : https://esmbot.net/help.html",
@@ -147,8 +140,7 @@
                 "emoji": "emoji"
             },
             "eval": {
-                "code": "code",
-                "broadcast": "diffuser"
+                "code": "code"
             },
             "exec": {
                 "cmd": "cmd"
@@ -348,16 +340,8 @@
             "broadcast": {
                 "message": "Le message à diffuser"
             },
-            "channel": {
-                "disable": "Désactive les commandes classiques dans un channel",
-                "enable": "Active les commandes classique sur un channel"
-            },
             "channel enable": {
                 "text": "Le texte à décoder"
-            },
-            "command": {
-                "enable": "Active une commande classique",
-                "disable": "Désactive une commande classique"
             },
             "command disable": {
                 "text": "Le texte à encoder"
@@ -474,8 +458,7 @@
                 "get": "Récupère un tag",
                 "list": "Liste tout les tags de ce serveur",
                 "owner": "Récupère le propriétaire du tag",
-                "random": "Tag aléatoire",
-                "role": "Gérer les permissions des rôles pour les tags"
+                "random": "Tag aléatoire"
             },
             "tags add": {
                 "name": "Nom du tag",
@@ -501,12 +484,10 @@
                 "text": "Le texte à décoder"
             },
             "eval": {
-                "code": "Le code à executer",
-                "broadcast": "Exécuter sur tous les processus du bot (à n'utiliser que si vous savez ce que vous faites !)"
+                "code": "Le code à executer"
             },
             "reload": {
-                "cmd": "La commande à recharger",
-                "skipsend": "Ignore l'envoi de nouvelles données de commande d'application à Discord"
+                "cmd": "La commande à recharger"
             },
             "snapchat": {
                 "position": "Définit la position du sous-titre sous forme décimale (0,0 en haut, 1,0 en bas, par défaut : 0,565)"
@@ -573,7 +554,6 @@
             "reload": "recharger",
             "snowflake": "snowflake",
             "stats": "statistique",
-            "sticker": "sticker",
             "youtube": "youtube",
             "blur": "flou",
             "bounce": "rebondir",
@@ -626,7 +606,6 @@
             "tile": "mosaïque",
             "vignette": "vignette",
             "reverse": "inverse",
-            "Select Image": "Sélectionner une image",
             "speechbubble": "bulle",
             "soundreload": "rechargementson",
             "sharpen": "affiner",
@@ -809,7 +788,6 @@
                 "currentHost": "L'hôte actuel du canal vocal est **{{member}}**",
                 "notMember": "Cet utilisateur n'est pas sur ce serveur !",
                 "noUser": "Je ne trouve pas cet utilisateur !",
-                "currentHostId": "L'hôte actuel du canal vocal est un utilisateur avec l'ID `{{id}}`.",
                 "notHost": "Seul l'hôte actuel de la session vocale peut choisir un autre hôte !"
             },
             "dice": {
@@ -821,7 +799,6 @@
                 "like": "Vous aimez esmBot ?"
             },
             "emote": {
-                "noInput": "Je n'ai pas trouvé d'émoticône dans ce message !",
                 "invalidEmoji": "Vous devez indiquer un émoticône valide pour obtenir une image !"
             },
             "eval": {
@@ -833,10 +810,8 @@
             "info": {
                 "clickHere": "Cliquez ici !",
                 "creditsHeader": "Crédits :",
-                "officialServer": "Serveur officiel :",
                 "privacyPolicy": "Politique de confidentialité :",
                 "credits": "Bot par **[Essem](https://essem.space)** et **[divers contributeurs](https://github.com/esmBot/esmBot/graphs/contributors)**\nLogo par **[MintBurrow](https://twitter.com/MintBurrow)**",
-                "processOnly": "{{count}} (pour ce processus seulement)",
                 "sourceCode": "Code source :",
                 "totalServers": "Serveurs totaux :",
                 "translate": "Traduire :",
@@ -866,9 +841,6 @@
                 "notLooping": "Le lecteur ne tourne plus en boucle.",
                 "nowLooping": "Le lecteur tourne maintenant en boucle."
             },
-            "nowplaying": {
-                "noTrack": "Un problème est survenu lors de la récupération du morceau en cours."
-            },
             "ping": {
                 "latency": "Latence: {{latency}}ms",
                 "pong": "Pong !",
@@ -883,25 +855,12 @@
                 "host": "Hôte",
                 "library": "Bibliothèque",
                 "nodeVersion": "Version Node.js",
-                "processOnly": "{{count}} (uniquement pour ce processus)",
                 "processUsage": "Utilisation mémoire du processus",
                 "servers": "Serveurs",
-                "totalUsage": "Utilisation Mémoire Totale",
                 "version": "Version"
-            },
-            "sticker": {
-                "lottie": "Je ne peux pas afficher cet autocollant car il utilise le format d'animation Lottie; cependant, je peux vous donner son lien JSON:",
-                "noInput": "Vous devez fournir un autocollant !",
-                "unknown": "Je ne reconnais pas ce format d'autocollant !"
             },
             "stop": {
                 "notHost": "Seul l'hôte de la session vocale actuelle peut stopper la musique !"
-            },
-            "tags": {
-                "missingRole": "Vous ne pouvez pas supprimer un rôle qui n'a pas encore été ajouté !",
-                "noRole": "Vous devez indiquer un rôle à ajouter/supprimer !",
-                "roleList": "Rôles Autorisés",
-                "roleRemoved": "Le rôle `{{name}}` a été retiré de la liste des rôles autorisés."
             },
             "toggle": {
                 "notHost": "Seul l'hôte de la session vocale actuelle peut mettre en pause/reprendre la musique !",
@@ -966,7 +925,6 @@
             "ephemeral": "éphémère",
             "image": "image",
             "link": "lien",
-            "spoiler": "spoiler",
             "text": "texte",
             "togif": "versgif",
             "media": "média"
@@ -974,26 +932,21 @@
         "flags": {
             "image": "Une image/un GIF en pièce jointe",
             "link": "Le lien d'une image/GIF",
-            "spoiler": "Tentative d'envoi en tant que spoiler",
             "text": "Le texte à mettre sur l'image",
-            "togif": "Forcer la sortie GIF",
-            "ephemeral": "Tentative d'envoi sous forme de réponse éphémère/temporaire"
+            "togif": "Forcer la sortie GIF"
         },
         "frames": "Ce GIF a beaucoup trop d’images (plus de 1000) !",
         "large": "Ce fichier est trop grand (>= 40 Mo) ! Essayez d'utiliser un fichier plus petit.",
         "nocmd": "Cette commande n'est pas prise en charge sur cette instance d'esmBot.",
         "noanim": "Cette image n'est pas dans un format animé (GIF ou WEBP) !",
         "noImage": "Vous devez fournir une image/GIF !",
-        "noTempServer": "Le fichier résultant était plus grand que la limite de téléchargement de Discord, je ne peux donc pas le télécharger.",
         "noParam": "Vous devez fournir un texte !",
         "processing": "Traitement en cours... Cela peut prendre un certain temps",
         "ratelimit": "J'ai été limité par le serveur hébergeant cette image. Essayez de télécharger votre image ailleurs.",
         "selected": "L'image a été sélectionnée pour votre prochaine commande.",
         "slowDown": "S'il vous plaît, ralentissez un peu.",
-        "tip": "(Astuce : essayez de cliquer avec le bouton droit de la souris/de maintenir enfoncé un message et d'appuyer sur Applications -> {{name}} -> Sélectionner une image, puis réessayez.)",
         "unknown": "Le résultat n'était pas dans un format valide. Veuillez réessayer.",
         "noServers": "Je n'arrive pas à contacter les serveurs multimédias, ils sont peut-être en panne ou tentent encore de démarrer. Veuillez patienter un peu.",
-        "tempSite": "Le résultat était plus grand que la limite de téléchargement de Discord, il a donc été téléchargé sur un site externe.",
         "tryAgain": "Cette tâche n'a pas pu être terminée car le serveur sur lequel elle était exécutée est tombé en panne. Essayez d'exécuter à nouveau votre commande.",
         "tooLong": "Le traitement de l'image prend trop de temps (>=10 minutes), la tâche a donc été annulée. Essayez d'utiliser une image plus petite.",
         "couldNotFind": "Je n'ai pas trouvé d'image dans ce message !",
@@ -1003,53 +956,31 @@
     },
     "noDatabase": "Cette commande n'est pas disponible sur les instances sans état d'esmBot.",
     "pagination": {
-        "back": "Retour",
-        "cantChangePage": "Vous ne pouvez pas changer la page sur une commande que vous n'avez pas exécutée !",
-        "delete": "Supprimer",
-        "forward": "Avant",
-        "jump": "Saut",
-        "pageNumber": "Numéro de page",
-        "jumpTo": "À quelle page souhaitez-vous accéder ?",
         "page": "Page {{page}} sur {{amount}}"
-    },
-    "permissions": {
-        "noAttachFiles": "Je n'ai pas l'autorisation « Joindre des fichiers » !",
-        "noEmbedLinks": "Je n'ai pas l'autorisation « Intégrer des liens » !"
     },
     "sound": {
         "artist": "Artiste",
         "blank": "(vide)",
-        "cantJoin": "Je ne peux pas rejoindre ce canal vocal ! Assurez-vous que j'ai les autorisations nécessaires.",
         "channel": "channel",
         "looping": "Boucler ?",
         "no": "Non",
-        "node": "Nœud",
-        "noManager": "Les commandes sonores sous toujours en cours de démarrage !",
         "noQueue": "Il n'y a rien dans la file d'attente !",
-        "noResponse": "Je n'ai pas pu obtenir de réponse du serveur audio.",
         "notInVoice": "Je ne suis pas dans un canal vocal !",
-        "notVoiceChannel": "Le channel qui m'a été donnée n'est pas un canal vocal !",
         "noVoiceState": "Vous devez d’abord être dans un canal vocal !",
         "nowPlaying": "En cours de lecture",
         "queue": "File d'attente",
         "title": "Titre",
-        "unknown": "Inconnu",
         "waitingForHost": "J'attends 10 secondes que l'hôte revienne...",
         "yes": "Oui",
-        "notConnected": "Je ne suis connecté à aucun serveur audio !",
         "error": "Il semble qu'il y ait eu une erreur lors de la lecture du son :",
         "noSong": "Je n'ai pas pu trouver cette musique !",
         "waitingForSomeone": "Attendre 10 secondes que quelqu'un revienne...",
-        "serversDown": "Hmmm, il semblerait que tous les serveurs audio soient en panne. Réessayez dans quelques instants.",
-        "noConnection": "Quelque chose d'étrange est arrivé à la connexion vocale ; essayez de jouer à nouveau votre musique.",
         "endedInChannel": "La session vocale dans `{{channel}}` est terminée.",
         "newHost": "{{member}} est le nouvel hôte du canal vocal.",
         "notPlaying": "Je ne joue rien !"
     },
     "guildOnly": "Cette commande ne fonctionne que sur les serveurs !",
-    "error": "Oh oh ! J'ai rencontré une erreur lors de l'exécution de cette commande. Veuillez signaler le contenu du fichier joint sur le lien suivant ou sur le serveur de support esmBot :",
     "errorCaps": "ERREUR",
     "managedBy": "L'instance est gérée par **{{owner}}**",
-    "support": "Rejoins le support esmBot",
     "timeFormat": "{{days}} jours, {{hours}} hrs, {{minutes}} mins, {{seconds}} secs"
 }

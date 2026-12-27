@@ -1,8 +1,6 @@
 services:
   bot:
-    # Uncomment the below line to build locally:
-    # build: .
-    image: ghcr.io/esmbot/esmbot:edge
+    build: .
     restart: unless-stopped
     volumes:
       - ./logs:/app/logs
@@ -10,29 +8,11 @@ services:
       - ./bot-temp:/app/temp
       - ./config:/app/config
       - ./db:/app/db
+      # Uncomment the below line and the last one to let yt-dlp use your Firefox cookies:
+      # - ~/.mozilla/firefox:/firefox:ro
     env_file:
       - .env
     environment:
       OUTPUT: /app/help/help.md
       TEMPDIR: /app/temp
-    links:
-      - lavalink
-    depends_on:
-      lavalink:
-        condition: service_healthy
-
-  lavalink:
-    container_name: lavalink
-    image: ghcr.io/lavalink-devs/lavalink:4
-    restart: unless-stopped
-    volumes:
-      - ./application.yml:/opt/Lavalink/application.yml
-      - lavaplugins:/opt/Lavalink/plugins/
-    healthcheck:
-      test: 'curl -H "Authorization: $$(cat /opt/Lavalink/application.yml | grep password: | sed ''s/^ *password: //g'' | tr -d ''"'')" -f http://localhost:2333/version'
-      interval: 15s
-      timeout: 10s
-      retries: 5
-
-volumes:
-  lavaplugins:
+      # YTDLP_COOKIES_FROM_BROWSER: firefox:/firefox

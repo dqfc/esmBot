@@ -2,7 +2,7 @@ import MediaCommand from "#cmd-classes/mediaCommand.js";
 
 class CaptionCommand extends MediaCommand {
   paramsFunc() {
-    const newArgs = this.getOptionString("text") ?? this.args.join(" ");
+    const newArgs = this.getOptionString("text") ?? this.text;
     let newCaption = this.clean(newArgs);
     const currentDate = new Date();
     const isApril1 = currentDate.getDate() === 1 && currentDate.getMonth() === 3;
