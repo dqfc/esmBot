@@ -8,7 +8,17 @@ const FRAME_MS = 20;
 // ffmpeg is much faster than real time, so it's held back once this much is ready.
 const BUFFER_HIGH = 15_000 / FRAME_MS;
 const BUFFER_LOW = 5_000 / FRAME_MS;
-const MAX_ERROR_LENGTH = 1000;
+const MAX_ERROR_LENGTH = 10_000;
+
+/** Finds the reason in FFmpeg's messages. The addresses in them are long, and can hold keys. */
+export function readError(output: string) {
+  const line = output.trim().split("\n").at(-1) ?? "";
+  return line
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/^(\s*\[[^\]]* @ [^\]]*\])+/, "")
+    .replace(/^[\s:]+/, "")
+    .trim();
+}
 
 interface PlayerEvents {
   /** The song played to the end, or was skipped. */
@@ -164,7 +174,7 @@ export default class AudioPlayer extends EventEmitter<PlayerEvents> {
       if (this.frames.length > BUFFER_HIGH) decoder.stdout.pause();
     });
     decoder.stderr.on("data", (chunk: Buffer) => {
-      errors = (errors + chunk.toString()).slice(-MAX_ERROR_LENGTH);
+      if (errors.length < MAX_ERROR_LENGTH) errors += chunk.toString();
     });
     decoder.on("error", (e) => {
       if (this.decoder !== decoder) return;
@@ -176,7 +186,7 @@ export default class AudioPlayer extends EventEmitter<PlayerEvents> {
       this.decoded = true;
       // A song that breaks off near the end has still been heard, so only a complete failure counts.
       if (code && !this.failure && this.played === 0 && this.frames.length === 0) {
-        this.failure = new Error(errors.trim() || `ffmpeg stopped with code ${code}`);
+        this.failure = new Error(readError(errors) || `ffmpeg stopped with code ${code}`);
       }
     });
   }

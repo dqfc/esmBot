@@ -188,6 +188,9 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   funcs.Set("image", imageFuncs);
 
   exports.Set(Napi::String::New(env, "funcs"), funcs);
+#ifdef BUNDLED_VIPS
+  exports.Set(Napi::String::New(env, "bundledVips"), Napi::Boolean::New(env, true));
+#endif
 
   return exports;
 }

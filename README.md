@@ -19,7 +19,7 @@ esmBot is a free and open-source bot designed to entertain your server on Bro ap
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 22.22.2, 24.15.0 or 26.0.0 and above, pnpm, and a few [system packages](./docs/setup.md#1-install-the-required-native-dependencies). Music also needs FFmpeg and yt-dlp.
+You need [Node.js](https://nodejs.org) 22.22.2, 23.11.1, 24.15.0 or 26.0.0 and above, pnpm, and a few [system packages](./docs/setup.md#1-install-the-required-native-dependencies). Music also needs FFmpeg and yt-dlp.
 
 1. In Bro app, open **Settings**, then **Bots**, and create a bot. Copy its token.
 2. Download and build the bot:
