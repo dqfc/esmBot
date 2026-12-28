@@ -52,15 +52,20 @@ macro(add_bundled_lqr)
 endmacro()
 
 macro(add_bundled_zxing)
-  set(ZXING_EXAMPLES OFF CACHE BOOL "" FORCE)
-  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+  # This is the source package for Python, as the Git repository has hundreds of megabytes of test images.
+  # Only the core folder is built, which is the same in both.
   FetchContent_Declare(zxing
-    GIT_REPOSITORY https://github.com/zxing-cpp/zxing-cpp
-    GIT_TAG d6068bcebeb8fd9f0d35a99b00d202be86a14dbe)
+    URL https://files.pythonhosted.org/packages/d9/f2/b781bf6119abe665069777e3c0f154752cf924fe8a55fca027243abbc555/zxing_cpp-2.3.0.tar.gz
+    URL_HASH SHA256=3babedb67a4c15c9de2c2b4c42d70af83a6c85780c1b2d9803ac64c6ae69f14e)
   FetchContent_GetProperties(zxing)
   if (NOT zxing_POPULATED)
+    if (POLICY CMP0169)
+      cmake_policy(SET CMP0169 OLD)
+    endif()
     FetchContent_Populate(zxing)
-    add_subdirectory(${zxing_SOURCE_DIR} ${zxing_BINARY_DIR} EXCLUDE_FROM_ALL)
+    set(ZXING_READERS ON)
+    set(ZXING_WRITERS ON)
+    add_subdirectory(${zxing_SOURCE_DIR}/core ${zxing_BINARY_DIR} EXCLUDE_FROM_ALL)
   endif()
   set_target_properties(ZXing PROPERTIES POSITION_INDEPENDENT_CODE ON)
   # The headers are only in a ZXing folder once installed, and that's how they're included.
