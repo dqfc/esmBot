@@ -1,10 +1,21 @@
+#include <cstdlib>
 #include <iostream>
+#include <mutex>
 #include <stdexcept>
 #include <vips/vips8>
 
 #include "common.h"
 
 void LoadFonts(string basePath) {
+#ifdef BUNDLED_VIPS
+  // The bundled libvips keeps fontconfig to itself, so it can only be set up through the environment.
+  // The bot already does this before it starts any threads.
+  static std::once_flag once;
+  std::call_once(once, [&] {
+    setenv("FONTCONFIG_PATH", (basePath + "assets/fonts").c_str(), 0);
+    setenv("FONTCONFIG_FILE", "bundled.conf", 0);
+  });
+#else
   // manually loading fonts to workaround some font issues with libvips
   if (!FcConfigAppFontAddDir(NULL, (const FcChar8 *)(basePath + "assets/fonts/").c_str())) {
     std::cerr << "Unable to load local font files from directory, falling back to "
@@ -15,6 +26,7 @@ void LoadFonts(string basePath) {
                             true)) {
     std::cerr << "Unable to load local fontconfig, some fonts may be inaccurate!" << std::endl;
   }
+#endif
 }
 
 void CheckPixelLimit(const char *bufferData, size_t bufferLength) {

@@ -1,6 +1,8 @@
 #pragma once
 
+#ifndef BUNDLED_VIPS
 #include <fontconfig/fontconfig.h>
+#endif
 #include <vips/vips8>
 
 #include <map>

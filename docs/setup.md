@@ -29,6 +29,14 @@ Choose the OS you're using below for installation instructions.
     sudo apt-get install git curl build-essential cmake ninja-build ffmpeg sqlite3 ttf-mscorefonts-installer liblqr-1-0-dev libvips-dev libzxing-dev
     ```
 
+=== "Ubuntu 20.04 and 22.04"
+
+    The image libraries in these versions are missing or too old, so the build downloads its own copies. They only go in the bot's `build` folder. This works on 64-bit Intel/AMD and ARM.
+
+    ```sh
+    sudo apt-get install git curl build-essential cmake ninja-build pkg-config ffmpeg ttf-mscorefonts-installer
+    ```
+
 === "Debian"
 
     These instructions apply to Debian version 12 (bookworm) or later.
@@ -88,7 +96,7 @@ Choose the OS you're using below for installation instructions.
 
 ### 2. Install Node.js.
 
-Node.js is the runtime that esmBot is built on top of. The bot requires version 22.22.2, 24.15.0, or 26.0.0 and above to build and run.
+Node.js is the runtime that esmBot is built on top of. The bot requires version 22.22.2, 23.11.1, 24.15.0, or 26.0.0 and above to build and run.
 
 We suggest using nvm to manage your Node.js install. Run the following command to install it:
 
@@ -153,6 +161,15 @@ If music stops working at some point, updating it is the first thing to try:
 ```sh
 pipx upgrade yt-dlp
 ```
+
+??? note "Ubuntu 20.04"
+
+    The Python in Ubuntu 20.04 is too old for current versions of yt-dlp. Use the standalone program instead, which doesn't need Python. On ARM, download `yt-dlp_linux_aarch64` rather than `yt-dlp_linux`.
+    ```sh
+    sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o /usr/local/bin/yt-dlp
+    sudo chmod a+rx /usr/local/bin/yt-dlp
+    ```
+    Update it with `sudo yt-dlp -U`.
 
 YouTube also tends to ask servers to "sign in to confirm you're not a bot". To get around that, yt-dlp uses the cookies from Firefox. Install Firefox on the computer the bot runs on, as the same user, and sign in to YouTube with it.
 
